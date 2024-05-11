@@ -14,9 +14,9 @@
     <!-- iOS (for "Add to Homescreen") -->
     <meta name="mobile-web-app-capable" content="yes" />
     <title>Room | App by Company</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,700;1,400&display=swap"
-        rel="stylesheet" />
+        rel="stylesheet">
     <!-- Google Analytics -->
     <!-- NOTE GA tracking is disabled by default. You'll need to set the GA_TRACKING_ID build variable to enable it. -->
     <script>
@@ -131,7 +131,8 @@
 
                     <a-entity class="model" gltf-model-plus="inflate: true">
                         <template data-name="AvatarRoot">
-                            <a-entity ik-controller hand-pose__left hand-pose__right networked-audio-analyser>
+                            <a-entity ik-controller hand-pose__left hand-pose__right networked-audio-analyser
+                                avatar-animation>
                             </a-entity>
                         </template>
 
@@ -726,7 +727,7 @@
         <a-entity id="avatar-rig" ik-root player-info set-yxz-order periodic-full-syncs visible="false"
             tags="inspectable: true; preventAudioBoost: true" inspect-pivot-child-selector="selector:.inspect-pivot">
             <a-entity id="avatar-pov-node" class="camera" personal-space-bubble="radius: 0.4;" rotation
-                pitch-yaw-rotator set-yxz-order position="0 1.6 0" avatar-pov-node>
+                pitch-yaw-rotator set-yxz-order position="0 1.6 0">
                 <a-entity class="inspect-pivot" inspect-pivot-offset-from-camera></a-entity>
                 <a-entity id="gaze-teleport" position="0.15 0 0"
                     teleporter="start: /actions/startTeleport; confirm: /actions/stopTeleport;"></a-entity>
@@ -817,7 +818,8 @@
                     <a-entity ik-controller="alwaysUpdate: true" disable-frustum-culling hand-pose__left
                         hand-pose__right
                         hand-pose-controller__left="networkedAvatar:#avatar-rig;eventSrc:#player-left-controller"
-                        hand-pose-controller__right="networkedAvatar:#avatar-rig;eventSrc:#player-right-controller"></a-entity>
+                        hand-pose-controller__right="networkedAvatar:#avatar-rig;eventSrc:#player-right-controller"
+                        avatar-animation></a-entity>
                 </template>
 
                 <template data-name="Spine">
