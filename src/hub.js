@@ -182,6 +182,7 @@ import "./systems/linked-media";
 import "./systems/audio-debug-system";
 import "./systems/audio-gain-system";
 import "./gltf-component-mappings";
+import "./components/avatar-animation";
 
 import { App, getScene } from "./app";
 import MediaDevicesManager from "./utils/media-devices-manager";
