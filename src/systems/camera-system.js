@@ -6,7 +6,9 @@ import qsTruthy from "../utils/qs_truthy";
 import { isTagged } from "../components/tags";
 import { qsGet } from "../utils/qs_truthy";
 const customFOV = qsGet("fov");
-const enableThirdPersonMode = qsTruthy("thirdPerson");
+// const enableThirdPersonMode = qsTruthy("thirdPerson");
+const enableThirdPersonMode = true;
+
 import { Layers } from "../camera-layers";
 import { HoveredRemoteRight, Inspectable, Inspected, LocalAvatar, RemoteAvatar } from "../bit-components";
 import {
@@ -179,6 +181,7 @@ export const CAMERA_MODE_THIRD_PERSON_NEAR = 1;
 export const CAMERA_MODE_THIRD_PERSON_FAR = 2;
 export const CAMERA_MODE_INSPECT = 3;
 export const CAMERA_MODE_SCENE_PREVIEW = 4;
+export const CAMERA_MODE_THIRD_PERSON_VIEW = 5;
 
 const NEXT_MODES = {
   [CAMERA_MODE_FIRST_PERSON]: CAMERA_MODE_THIRD_PERSON_NEAR,
@@ -440,7 +443,8 @@ export class CameraSystem {
       uiRoot = uiRoot || document.getElementById("ui-root");
       const isGhost = !entered && uiRoot && uiRoot.firstChild && uiRoot.firstChild.classList.contains("isGhost");
       if (isGhost && this.mode !== CAMERA_MODE_FIRST_PERSON && this.mode !== CAMERA_MODE_INSPECT) {
-        this.mode = CAMERA_MODE_FIRST_PERSON;
+        // this.mode = CAMERA_MODE_FIRST_PERSON;
+        this.mode = CAMERA_MODE_THIRD_PERSON_VIEW;
         this.viewingRig.object3D.updateMatrices();
         this.viewingRig.object3D.matrixWorld.decompose(position, quat, scale);
         position.setFromMatrixPosition(this.viewingCamera.matrixWorld);
@@ -568,6 +572,25 @@ export class CameraSystem {
           );
         }
       }
+      // else if (this.mode === CAMERA_MODE_THIRD_PERSON_VIEW) {
+      //   this.viewingCameraRotator.on = false;
+      //   // scrollYdelta goes here
+      //   translation.makeTranslation(0, 0.4, 1.6);
+      //   this.avatarRig.object3D.updateMatrices();
+      //   setMatrixWorld(this.viewingRig.object3D, this.avatarRig.object3D.matrixWorld);
+      //   if (scene.is("vr-mode")) {
+      //     this.viewingCamera.updateMatrices();
+      //     setMatrixWorld(this.avatarPOV.object3D, this.viewingCamera.matrixWorld);
+      //   } else {
+      //     this.avatarPOV.object3D.updateMatrices();
+      //     setMatrixWorld(this.viewingCamera, this.avatarPOV.object3D.matrixWorld.multiply(translation));
+      //   }
+      //   this.avatarRig.object3D.updateMatrices();
+      //   this.viewingRig.object3D.matrixWorld.copy(this.avatarRig.object3D.matrixWorld);
+      //   setMatrixWorld(this.viewingRig.object3D, this.viewingRig.object3D.matrixWorld);
+      //   this.avatarPOV.object3D.quaternion.copy(this.viewingCamera.quaternion);
+      //   this.avatarPOV.object3D.matrixNeedsUpdate = true;
+      // }
     };
   })();
 }
