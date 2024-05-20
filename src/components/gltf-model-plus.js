@@ -157,7 +157,7 @@ const inflateEntities = function (indexToEntityMap, node, templates, isRoot, mod
   // TODO: Remove this once we update the legacy avatars to the new node names
   if (node.name === "Chest") {
     node.name = "Spine";
-  } else if (node.name === "Root Scene") {
+  } else if (node.name === "Root Scene" || node.name === "Armature") {
     node.name = "AvatarRoot";
   } else if (node.name === "Bot_Skinned") {
     node.name = "AvatarMesh";
@@ -576,7 +576,6 @@ class GLTFHubsComponentsExtension {
               index: props[propName]
             };
           }
-
           // It seems to be a pretty common use case to add a link to a media to show a link when hovering.
           // That was supported in the previous loader but in the new loader it loads as two different entities.
           // This hack adds support for linked media using the new loader.
@@ -762,14 +761,11 @@ class GLTFHubsLoopAnimationComponent {
     this.parser = parser;
     this.name = "MOZ_hubs_components.loop-animation";
   }
-
   beforeRoot() {
     const json = this.parser.json;
-
     if (json.animations === undefined) {
       return;
     }
-
     // TODO: Optimize if needed
     const findAnimation = name => {
       for (let animationIndex = 0; animationIndex < json.animations.length; animationIndex++) {
@@ -780,51 +776,38 @@ class GLTFHubsLoopAnimationComponent {
       }
       return null;
     };
-
     // TODO: Optimize if needed
     const collectNodeIndices = (nodeIndex, nodeIndices) => {
       nodeIndices.add(nodeIndex);
       const nodeDef = json.nodes[nodeIndex];
-
       if (nodeDef.children !== undefined) {
         for (const child of nodeDef.children) {
           collectNodeIndices(child, nodeIndices);
         }
       }
-
       return nodeIndices;
     };
-
     const clonedAnimations = [];
-
     for (let nodeIndex = 0; nodeIndex < json.nodes.length; nodeIndex++) {
       const nodeDef = json.nodes[nodeIndex];
-
       if (nodeDef.extensions?.MOZ_hubs_components?.["loop-animation"] !== undefined) {
         const extensionDef = nodeDef.extensions.MOZ_hubs_components["loop-animation"];
-
         if (extensionDef.clip === undefined || extensionDef.clip === "") {
           continue;
         }
-
         // Converts .clip (name based) to .activeClipIndices (index based).
         // Assumes that .activeClipIndices is undefined
         // if .clip is defined
-
         const clipNames = extensionDef.clip.split(",");
         const activeClipIndices = [];
         const nodeIndices = collectNodeIndices(nodeIndex, new Set());
-
         for (const clipName of clipNames) {
           const animationIndex = findAnimation(clipName);
-
           if (animationIndex === null) {
             continue;
           }
-
           const clonedAnimation = structuredClone(json.animations[animationIndex]);
           let updated = false;
-
           for (const channel of clonedAnimation.channels) {
             if (channel.target.node !== undefined && !nodeIndices.has(channel.target.node)) {
               // The old loop-animation handler (without bitECS) seems to retarget
@@ -837,7 +820,6 @@ class GLTFHubsLoopAnimationComponent {
               updated = true;
             }
           }
-
           if (updated) {
             // Retargetted so need to add a new glTF.animation.
             activeClipIndices.push(json.animations.length + clonedAnimations.length);
@@ -846,12 +828,10 @@ class GLTFHubsLoopAnimationComponent {
             activeClipIndices.push(animationIndex);
           }
         }
-
         extensionDef.activeClipIndices = activeClipIndices;
         delete extensionDef.clip;
       }
     }
-
     for (const animation of clonedAnimations) {
       json.animations.push(animation);
     }
