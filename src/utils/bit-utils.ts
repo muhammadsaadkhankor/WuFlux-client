@@ -68,8 +68,7 @@ export function findChildWithComponent(world: HubsWorld, component: Component, e
     return childEid;
   }
 }
-
 const forceNewLoader = qsTruthy("newLoader");
 export function shouldUseNewLoader() {
-  return forceNewLoader || APP.hub?.user_data?.hubs_use_bitecs_based_client;
+  return forceNewLoader || APP.hub?.user_data?.hubsUseNewLoader;
 }
