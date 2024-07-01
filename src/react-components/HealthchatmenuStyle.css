@@ -137,7 +137,6 @@
     background: linear-gradient(to bottom right, #fff, #f1f1f1);
     overflow: hidden;
     font-family: 'Arial', sans-serif;
-    margin-bottom: 100px;
 }
 
 .chat-window .card-header {
@@ -230,4 +229,26 @@
 
 .chat-window .input-group button:hover {
     background: linear-gradient(to right, #218838, #1e7e34);
+}
+
+.btn-info {
+    background-color: #17a2b8;
+    border: 1px solid #17a2b8;
+}
+
+.btn-info:hover {
+    background-color: #138496;
+    border: 1px solid #138496;
+}
+
+.btn-info.active {
+    background-color: #138496;
+    border: 1px solid #138496;
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+}
+
+.transcript {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #555;
 }
