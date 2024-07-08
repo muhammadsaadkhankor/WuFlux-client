@@ -188,7 +188,7 @@ async function fetchAppConfigAndEnvironmentVars() {
 
   process.env.RETICULUM_SERVER = host;
   process.env.SHORTLINK_DOMAIN = shortlink_domain;
-  process.env.CORS_PROXY_SERVER = `hubs.local:1992/cors-proxy`;
+  process.env.CORS_PROXY_SERVER = `hubs.local:8080/cors-proxy`;
   process.env.THUMBNAIL_SERVER = thumbnail_server;
   process.env.NON_CORS_PROXY_DOMAINS = `${localIp},hubs.local,localhost`;
 
@@ -257,7 +257,7 @@ module.exports = async (env, argv) => {
         RETICULUM_SOCKET_SERVER: localDevHost,
         CORS_PROXY_SERVER: "hubs-proxy.local:4000",
         NON_CORS_PROXY_DOMAINS: `${localDevHost},dev.reticulum.io`,
-        BASE_ASSETS_PATH: `https://${localDevHost}:1992/`,
+        BASE_ASSETS_PATH: `https://${localDevHost}:8080/`,
         RETICULUM_SERVER: `${localDevHost}:4000`,
         POSTGREST_SERVER: "",
         ITA_SERVER: "",
@@ -351,7 +351,7 @@ module.exports = async (env, argv) => {
         options: createHTTPSConfig()
       },
       host: "0.0.0.0",
-      port: 1992,
+      port: 8080,
       allowedHosts: [host, internalHostname],
       headers: devServerHeaders,
       hot: liveReload,
@@ -385,7 +385,7 @@ module.exports = async (env, argv) => {
           const redirectLocation = req.header("location");
 
           if (redirectLocation) {
-            res.header("Location", "https://localhost:1992/cors-proxy/" + redirectLocation);
+            res.header("Location", "https://localhost:8080/cors-proxy/" + redirectLocation);
           }
 
           if (req.method === "OPTIONS") {
