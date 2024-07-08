@@ -1,3 +1,4 @@
+import * as PDFJS from "pdfjs-dist";
 import {
   addComponent,
   addEntity,
