@@ -17,7 +17,7 @@
 }
 
 .chat-window .card-header {
-    background: linear-gradient(to right, #007bff, #0056b3);
+    background: linear-gradient(to right, lightgreen, green);
     color: white;
     font-size: 18px;
     font-weight: bold;
