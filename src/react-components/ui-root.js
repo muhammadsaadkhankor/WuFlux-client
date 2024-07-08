@@ -1,3 +1,4 @@
+import 'regenerator-runtime/runtime';
 import React, { Component, useEffect } from "react";
 import PropTypes from "prop-types";
 import classNames from "classnames";
