@@ -8,6 +8,7 @@ module.exports = {
         useBuiltIns: "entry",
         // This should be kept up to date with thee version in package.json
         corejs: "3.24.1",
+        
         // We care more about perf than exactly conforming to the spec
         loose: true,
         exclude: [
