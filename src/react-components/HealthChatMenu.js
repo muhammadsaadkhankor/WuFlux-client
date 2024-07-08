@@ -83,13 +83,14 @@ const ChatComponent = ({ onClose }) => {
         }
     };
 
-    const handleMicrophoneClick = () => {
-        if (isListening) {
-            SpeechRecognition.stopListening();
-        } else {
-            SpeechRecognition.startListening({ continuous: true });
-        }
-        setIsListening(!isListening);
+    const handleMicrophonePress = () => {
+        SpeechRecognition.startListening({ continuous: true });
+        setIsListening(true);
+    };
+
+    const handleMicrophoneRelease = () => {
+        SpeechRecognition.stopListening();
+        setIsListening(false);
     };
 
     return (
@@ -122,7 +123,8 @@ const ChatComponent = ({ onClose }) => {
                     </button>
                     <button
                         className={`btn btn-info ${isListening ? 'active' : ''}`}
-                        onClick={handleMicrophoneClick}
+                        onMouseDown={handleMicrophonePress}
+                        onMouseUp={handleMicrophoneRelease}
                     >
                         <FaMicrophone />
                     </button>
