@@ -10,9 +10,9 @@
     border-radius: 10px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     background: linear-gradient(to bottom right, #fff, #f1f1f1);
+    margin-bottom: 77px;
     overflow: hidden;
     font-family: 'Arial', sans-serif;
-    margin-bottom: 77px;
 }
 
 .chat-window .card-header {
@@ -80,9 +80,10 @@
 
 .chat-window .input-group {
     display: flex;
+    align-items: flex-start; /* Align items to the top */
 }
 
-.chat-window .input-group input {
+.chat-window .input-group .message-input {
     border: none;
     border-radius: 20px 0 0 20px;
     padding: 10px;
@@ -91,40 +92,45 @@
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
     background-color: #fff;
     border: 1px solid #ccc;
+    resize: none; /* Disable resizing */
+    overflow: hidden; /* Hide scrollbar */
+    min-height: 40px; /* Set a minimum height */
+    max-height: 150px; /* Set a maximum height */
 }
 
-.chat-window .input-group button {
+.chat-window .input-icons {
+    display: flex;
+    flex-direction: column; /* Arrange buttons vertically */
+    margin-left: 5px; /* Add space between input and icons */
+}
+
+.chat-window .icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
     border: none;
-    border-radius: 0 20px 20px 0;
-    padding: 10px 15px;
+    border-radius: 50%;
+    padding: 0;
+    margin-bottom: 5px;
+    cursor: pointer;
     background: linear-gradient(to right, #28a745, #218838);
     color: white;
-    cursor: pointer;
-    border: 1px solid #218838;
 }
 
-.chat-window .input-group button:hover {
-    background: linear-gradient(to right, #218838, #1e7e34);
-}
-
-.btn-info {
+.chat-window .icon-button.btn-info {
     background-color: #17a2b8;
     border: 1px solid #17a2b8;
 }
 
-.btn-info:hover {
+.chat-window .icon-button.btn-info:hover {
     background-color: #138496;
     border: 1px solid #138496;
 }
 
-.btn-info.active {
+.chat-window .icon-button.btn-info.active {
     background-color: #138496;
     border: 1px solid #138496;
     box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
-}
-
-.transcript {
-    margin-top: 10px;
-    font-size: 14px;
-    color: #555;
 }
