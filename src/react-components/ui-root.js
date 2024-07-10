@@ -73,7 +73,7 @@ import { ReactComponent as VRIcon } from "./icons/VR.svg";
 import { ReactComponent as LeaveIcon } from "./icons/Leave.svg";
 import { ReactComponent as EnterIcon } from "./icons/Enter.svg";
 import { ReactComponent as InviteIcon } from "./icons/Invite.svg";
-import { ReactComponent as Third_peron_view } from "./icons/Thid-person-camera.svg"
+import { ReactComponent as Third_peron_view } from "./icons/saad.svg"
 import { ReactComponent as DoctorIcon } from "./icons/Doctor.svg";
 
 import hubsLogo from "../assets/images/hubs-logo.png";
