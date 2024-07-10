@@ -1,56 +1,3 @@
-// import React, { useState } from 'react';
-// import 'bootstrap/dist/css/bootstrap.min.css';
-// import './HealthchatmenuStyle.css';
-// const ChatComponent = ({ onClose }) => {
-//   const [messages, setMessages] = useState([]);
-//   const [newMessage, setNewMessage] = useState('');
-
-//   const handleSendMessage = () => {
-//     if (newMessage.trim()) {
-//       setMessages([...messages, newMessage]);
-//       setNewMessage('');
-//     }
-//   };
-
-//   const handleKeyPress = (event) => {
-//     if (event.key === 'Enter') {
-//       handleSendMessage();
-//     }
-//   };
-
-//   return (
-//     <div className="card chat-window">
-//       <div className="card-header">
-//         Chat
-//         <button className="close-btn" onClick={onClose}>&times;</button>
-//       </div>
-//       <div className="card-body">
-//         <div className="messages">
-//           {messages.map((message, index) => (
-//             <div key={index} className={`message ${index % 2 === 0 ? 'self' : 'other'}`}>
-//               {message}
-//             </div>
-//           ))}
-//         </div>
-//       </div>
-//       <div className="card-footer">
-//         <div className="input-group">
-//           <input
-//             type="text"
-//             className="form-control"
-//             value={newMessage}
-//             onChange={(e) => setNewMessage(e.target.value)}
-//             onKeyPress={handleKeyPress}
-//             placeholder="Type a message..."
-//           />
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-// export default ChatComponent;
-
-
 import 'regenerator-runtime/runtime';
 import React, { useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -71,7 +18,7 @@ const ChatComponent = ({ onClose }) => {
 
     const handleSendMessage = (message) => {
         if (message.trim()) {
-            setMessages([...messages, message]);
+            setMessages([...messages, { text: message, self: true }]);
             setNewMessage('');
             resetTranscript();
         }
@@ -91,6 +38,7 @@ const ChatComponent = ({ onClose }) => {
     const handleMicrophoneRelease = () => {
         SpeechRecognition.stopListening();
         setIsListening(false);
+        handleSendMessage(transcript);
     };
 
     return (
@@ -102,8 +50,8 @@ const ChatComponent = ({ onClose }) => {
             <div className="card-body">
                 <div className="messages">
                     {messages.map((message, index) => (
-                        <div key={index} className={`message ${index % 2 === 0 ? 'self' : 'other'}`}>
-                            {message}
+                        <div key={index} className={`message ${message.self ? 'self' : 'other'}`}>
+                            {message.text}
                         </div>
                     ))}
                 </div>
