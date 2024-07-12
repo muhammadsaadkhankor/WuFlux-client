@@ -60,6 +60,7 @@
 
 .chat-window .message.self {
     background: #d1e7dd;
+    
     align-self: flex-end;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -77,15 +78,15 @@
     border-bottom-right-radius: 10px;
     border-top: 1px solid #ccc;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
 }
 
 .chat-window .input-group {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     width: 100%;
+    height: 100%;
 }
-
 .chat-window .input-group .message-input {
     border: none;
     border-radius: 20px 0 0 20px;
@@ -94,16 +95,19 @@
     flex: 1;
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
     background-color: #fff;
+  
     border: 1px solid #ccc;
     resize: none;
     overflow: hidden;
-    min-height: 40px;
+    min-height: 20px; /* Reduced from 40px */
     max-height: 150px;
+    line-height: 20px; /* Add this line */
 }
 
 .chat-window .input-icons {
     display: flex;
-    margin-left: 5px;
+    margin-left: 7px;
+    align-self: flex-end;
 }
 
 .chat-window .icon-button {
@@ -117,6 +121,7 @@
     padding: 0;
     cursor: pointer;
     color: white;
+    
 }
 
 .chat-window .icon-button.btn-success {
