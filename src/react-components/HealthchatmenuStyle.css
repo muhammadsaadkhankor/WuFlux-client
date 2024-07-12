@@ -94,14 +94,13 @@
     border: 1px solid #ccc;
     resize: none; /* Disable resizing */
     overflow: hidden; /* Hide scrollbar */
-    min-height: 40px; /* Set a minimum height */
+    min-height: 20px; /* Set a minimum height */
     max-height: 150px; /* Set a maximum height */
 }
 
 .chat-window .input-icons {
     display: flex;
-    flex-direction: column; /* Arrange buttons vertically */
-    margin-left: 5px; /* Add space between input and icons */
+    margin-left: 5px;
 }
 
 .chat-window .icon-button {
@@ -113,24 +112,20 @@
     border: none;
     border-radius: 50%;
     padding: 0;
-    margin-bottom: 5px;
     cursor: pointer;
-    background: linear-gradient(to right, #28a745, #218838);
     color: white;
 }
 
+.chat-window .icon-button.btn-success {
+    background: linear-gradient(to right, #28a745, #218838);
+}
+
 .chat-window .icon-button.btn-info {
-    background-color: #17a2b8;
-    border: 1px solid #17a2b8;
+    background: linear-gradient(to right, #28a745, #218838);
 }
 
-.chat-window .icon-button.btn-info:hover {
-    background-color: #138496;
-    border: 1px solid #138496;
-}
-
+.chat-window .icon-button.btn-info:hover,
 .chat-window .icon-button.btn-info.active {
-    background-color: #138496;
-    border: 1px solid #138496;
+    background: linear-gradient(to right, #138496, #0f6674);
     box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
 }
