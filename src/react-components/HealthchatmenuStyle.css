@@ -3,15 +3,15 @@
     bottom: 20px;
     right: 20px;
     width: 350px;
-    height: 350px; /* Fix height */
+    height: 350px;
     display: flex;
     flex-direction: column;
     border: 1px solid #ccc;
     border-radius: 10px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     background: linear-gradient(to bottom right, #fff, #f1f1f1);
-    margin-bottom: 77px;
     overflow: hidden;
+    margin-bottom: 77px;
     font-family: 'Arial', sans-serif;
 }
 
@@ -39,7 +39,7 @@
 .chat-window .card-body {
     flex: 1;
     padding: 10px;
-    overflow-y: auto; /* Enable vertical scrolling */
+    overflow-y: auto;
     background-color: #f8f9fa;
     border-top: 1px solid #ccc;
 }
@@ -76,11 +76,14 @@
     border-bottom-left-radius: 10px;
     border-bottom-right-radius: 10px;
     border-top: 1px solid #ccc;
+    display: flex;
+    align-items: center;
 }
 
 .chat-window .input-group {
     display: flex;
-    align-items: flex-start; /* Align items to the top */
+    align-items: center;
+    width: 100%;
 }
 
 .chat-window .input-group .message-input {
@@ -92,10 +95,10 @@
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
     background-color: #fff;
     border: 1px solid #ccc;
-    resize: none; /* Disable resizing */
-    overflow: hidden; /* Hide scrollbar */
-    min-height: 20px; /* Set a minimum height */
-    max-height: 150px; /* Set a maximum height */
+    resize: none;
+    overflow: hidden;
+    min-height: 40px;
+    max-height: 150px;
 }
 
 .chat-window .input-icons {
@@ -126,6 +129,6 @@
 
 .chat-window .icon-button.btn-info:hover,
 .chat-window .icon-button.btn-info.active {
-    background: linear-gradient(to right, #138496, #0f6674);
+    background: linear-gradient(to right, #28a745, #218838);
     box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
 }
