@@ -16,20 +16,40 @@ import AvatarPreview from "./avatar-preview";
 import styles from "../assets/stylesheets/avatar-editor.scss";
 
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
+import { Group } from 'three';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter';
 
 import dropdownArrowUrl from "../assets/images/dropdown_arrow.png";
 import dropdownArrow2xUrl from "../assets/images/dropdown_arrow@2x.png";
 
-const delistAvatarInfoMessage = defineMessage({
-  id: "avatar-editor.delist-avatar-info",
-  defaultMessage:
-    "Other users already using this avatar will still be able to use it, but it will be removed from 'My Avatars' and search results."
-});
+import idle from './animations/idle.glb';
+import walk from './animations/walk.glb';
+import walkBack from './animations/walkBack.glb';
+import walkLeft from './animations/walkLeft.glb';
+import walkRight from './animations/walkRight.glb';
+import run from './animations/run.glb';
+import runBack from './animations/runBack.glb';
+import runLeft from './animations/runLeft.glb';
+import runRight from './animations/runRight.glb';
+import fly from './animations/fly.glb';
+
+const animations = {
+  Idle: idle,
+  Walking: walk,
+  WalkingBackwards: walkBack,
+  LeftStrafeWalk: walkLeft,
+  RightStrafeWalk: walkRight,
+  Running: run,
+  RunningBackward: runBack,
+  LeftStrafe: runLeft,
+  RightStrafe: runRight,
+  Flying: fly
+};
 
 const AVATARS_API = "/api/v1/avatars";
 
 const defaultEditors = [
-  // TODO This previously contain tryquilt.io.  We should re-evaluate whether these types of editors are still desired,
+  // TODO This previously contained tryquilt.io. We should re-evaluate whether these types of editors are still desired,
   // and change the related code accordingly.
 ];
 const useAllowedEditors = true;
@@ -81,6 +101,21 @@ class GLTFBinarySplitterPlugin {
     result.files = result.files || {};
     result.files.gltf = this.gltf;
     result.files.bin = this.bin;
+  }
+}
+
+async function asyncGltfLoad(gltfLoader, path) {
+  return await new Promise((resolve, reject) => {
+    gltfLoader.load(path, resolve, undefined, reject);
+  });
+}
+
+async function loadAnimations(group, animations) {
+  const gltfLoader = new GLTFLoader();
+  for (const [name, path] of Object.entries(animations)) {
+    const gltf = await asyncGltfLoad(gltfLoader, path);
+    gltf.animations[0].name = name;
+    group.animations.push(gltf.animations[0]);
   }
 }
 
@@ -150,25 +185,53 @@ class AvatarEditor extends Component {
     e.preventDefault();
 
     if (this.inputFiles.glb && this.inputFiles.glb instanceof File) {
-      const gltfLoader = new GLTFLoader().register(parser => new GLTFBinarySplitterPlugin(parser));
+      const gltfLoader = new GLTFLoader();
       const gltfUrl = URL.createObjectURL(this.inputFiles.glb);
-      const onProgress = console.log;
+
+      // Load the GLB file
+      const gltf = await asyncGltfLoad(gltfLoader, gltfUrl);
+      URL.revokeObjectURL(gltfUrl);
+
+      // Create a group and add the loaded GLB scene to it
+      const group = new Group();
+      group.name = 'Armature';
+      group.add(gltf.scene);
+
+      // Load and add animations to the group
+      await loadAnimations(group, animations);
+
+      // Export the modified GLB file
+      const gltfExporter = new GLTFExporter();
+      const newGlb = await new Promise((resolve, reject) => {
+        gltfExporter.parse(
+          group,
+          glb => resolve(glb),
+          reject,
+          { binary: true, animations: group.animations, includeCustomExtensions: true }
+        );
+      });
+
+      // Update the inputFiles with the modified GLB
+      this.inputFiles.glb = new File([newGlb], "updated_avatar.glb", { type: "model/gltf-binary" });
+
+      // Split the GLB into GLTF and bin files
+      const gltfLoaderWithPlugin = new GLTFLoader().register(parser => new GLTFBinarySplitterPlugin(parser));
+      const updatedGltfUrl = URL.createObjectURL(this.inputFiles.glb);
 
       await new Promise((resolve, reject) => {
-        // GLTFBinarySplitterPlugin saves gltf and bin in gltf.files
-        gltfLoader.load(
-          gltfUrl,
+        gltfLoaderWithPlugin.load(
+          updatedGltfUrl,
           result => {
             this.inputFiles.gltf = result.files.gltf;
             this.inputFiles.bin = result.files.bin;
             resolve(result);
           },
-          onProgress,
+          console.log,
           reject
         );
       });
 
-      URL.revokeObjectURL(gltfUrl);
+      URL.revokeObjectURL(updatedGltfUrl);
     }
 
     this.inputFiles.thumbnail = new File([await this.preview.snapshot()], "thumbnail.png", {
@@ -641,9 +704,9 @@ class AvatarEditor extends Component {
                   false,
                   false
                 )}
-                {/* {this.mapField("ao_map", "AO Map", "images/\*", true)} */}
-                {/* {this.mapField("metallic_map", "Metallic Map", "image/\*", true)} */}
-                {/* {this.mapField("roughness_map", "Roughness Map", "image/\*", true)} */}
+                {/* {this.mapField("ao_map", "AO Map", "images/*", true)} */}
+                {/* {this.mapField("metallic_map", "Metallic Map", "image/*", true)} */}
+                {/* {this.mapField("roughness_map", "Roughness Map", "image/*", true)} */}
               </div>
               <AvatarPreview
                 className="preview"
