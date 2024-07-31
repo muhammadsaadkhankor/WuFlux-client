@@ -22,11 +22,11 @@ const ChatComponent = ({ onClose }) => {
     }, [transcript, isListening]);
 
     useEffect(() => {
-    if (textareaRef.current) {
-        textareaRef.current.style.height = 'auto';
-        textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
-    }
-}, [newMessage]);
+        if (textareaRef.current) {
+            textareaRef.current.style.height = 'auto';
+            textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
+        }
+    }, [newMessage]);
 
     useEffect(() => {
         saveMessagesToStorage(messages);
@@ -36,12 +36,36 @@ const ChatComponent = ({ onClose }) => {
         return <span>Browser doesn't support speech recognition.</span>;
     }
 
-    const handleSendMessage = (message) => {
+    const handleSendMessage = async (message) => {
         if (message.trim()) {
             const newMessages = [...messages, { text: message, self: true }];
             setMessages(newMessages);
             setNewMessage('');
             resetTranscript();
+
+            // Send message to the backend
+            try {
+                const response = await fetch('http://localhost:3000/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message })
+                });
+
+                const data = await response.json();
+                const botMessage = data.message;
+
+                // Display bot message
+                setMessages([...newMessages, { text: botMessage, self: false }]);
+
+                // Convert bot message to speech
+                const utterance = new SpeechSynthesisUtterance(botMessage);
+                window.speechSynthesis.speak(utterance);
+
+            } catch (error) {
+                console.error('Error fetching chat response:', error);
+            }
         }
     };
 
@@ -67,11 +91,17 @@ const ChatComponent = ({ onClose }) => {
         }
     };
 
+    const handleClose = () => {
+        // Stop any ongoing speech synthesis
+        window.speechSynthesis.cancel();
+        onClose();
+    };
+
     return (
         <div className="card chat-window">
             <div className="card-header">
                 Chat
-                <button className="close-btn" onClick={onClose}>&times;</button>
+                <button className="close-btn" onClick={handleClose}>&times;</button>
             </div>
             <div className="card-body">
                 <div className="messages">
