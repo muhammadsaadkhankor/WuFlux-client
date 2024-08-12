@@ -140,6 +140,7 @@ import "./components/avatar-audio-source";
 import "./components/avatar-inspect-collider";
 import "./components/video-texture-target";
 import "./components/mirror";
+import "./components/avatar-animation";
 
 import React from "react";
 import { createRoot } from "react-dom/client";
