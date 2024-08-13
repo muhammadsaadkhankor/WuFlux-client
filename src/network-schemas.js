@@ -42,8 +42,8 @@ function registerNetworkSchemas() {
       "player-info",
       "networked-avatar",
       {
-        selector: "[avatar-animation]",
-        component: "avatar-animation"
+        selector: "[avatar-animation-play]",
+        component: "avatar-animation-play",
       },
       {
         selector: ".camera",
