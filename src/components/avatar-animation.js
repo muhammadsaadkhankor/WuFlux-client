@@ -28,20 +28,26 @@ AFRAME.registerComponent("avatar-animation-change", {
 
     if (vector) {
       const [right, front] = vector;
+      console.log("Mobile Vector:", vector, "Right:", right, "Front:", front); // Log vector values
       const isRunning = boost || Math.abs(right) > 1 || Math.abs(front) > 1;
 
       if (front === 0 && right === 0) {
+        console.log("Setting Idle Animation");
         this.setCurrentAnimation(ANIMATIONS.IDLE);
       } else if (Math.abs(front) < Math.abs(right)) {
         if (right > 0) {
+          console.log("Setting", isRunning ? "Running Right" : "Walking Right", "Animation");
           this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_RIGHT : ANIMATIONS.WALKING_RIGHT);
         } else {
+          console.log("Setting", isRunning ? "Running Left" : "Walking Left", "Animation");
           this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_LEFT : ANIMATIONS.WALKING_LEFT);
         }
       } else {
         if (front > 0) {
+          console.log("Setting", isRunning ? "Running" : "Walking", "Animation");
           this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING : ANIMATIONS.WALKING);
         } else {
+          console.log("Setting", isRunning ? "Running Backward" : "Walking Backward", "Animation");
           this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_BACKWARD : ANIMATIONS.WALKING_BACKWARD);
         }
       }
@@ -50,6 +56,7 @@ AFRAME.registerComponent("avatar-animation-change", {
 
   setCurrentAnimation(animationName) {
     const attrs = this.el.getAttribute("networked-avatar");
+    console.log("Setting Animation to:", animationName); // Log the animation being set
 
     if (attrs.avatar_pose !== animationName) {
       this.el.setAttribute("networked-avatar", { avatar_pose: animationName });
