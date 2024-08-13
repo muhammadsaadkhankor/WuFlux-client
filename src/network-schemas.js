@@ -42,7 +42,7 @@ function registerNetworkSchemas() {
       "player-info",
       "networked-avatar",
       {
-        selector: "[avatar-animation-changes]",
+        selector: "[avatar-animation-change]",
         component: "avatar-animation-change",
       },
       {
