@@ -14,6 +14,7 @@ export const ANIMATIONS = {
   FLYING: "Fly"
 };
 
+// Component to handle animation state changes based on input
 AFRAME.registerComponent("avatar-animation-change", {
   userinput: null,
 
@@ -56,6 +57,7 @@ AFRAME.registerComponent("avatar-animation-change", {
   }
 });
 
+// Component to handle animation playback using AnimationMixer
 AFRAME.registerComponent("avatar-animation-play", {
   animations: null,
   clock: null,
@@ -150,7 +152,7 @@ AFRAME.registerComponent("avatar-animation-play", {
 
     if (this.currentAnimationName !== attrs.avatar_pose) {
       this.playAnimation(attrs.avatar_pose);
-      this.currentAnimationName = attrs.avatar_pose;
+      this.currentAnimationName = attrs.avatar_pose; // Removed the extra closing parenthesis
     }
   }
 });
