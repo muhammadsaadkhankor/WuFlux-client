@@ -525,6 +525,12 @@ export class CameraSystem {
         } else {
           this.avatarPOV.object3D.updateMatrices();
           this.avatarPOV.object3D.matrixWorld.decompose(position, quat, scale);
+          
+          // Move the camera forward relative to the avatar
+          const forward = new THREE.Vector3(0, 0, -0.3);  // Adjust this value as needed
+          forward.applyQuaternion(quat);
+          position.add(forward);
+      
           tmpMat.compose(position, quat, V_ONE);
           setMatrixWorld(this.viewingCamera, tmpMat);
         }
@@ -590,7 +596,7 @@ export class CameraSystem {
         }
       } else if (this.mode === CAMERA_MODE_THIRD_PERSON_VIEW) {
         this.viewingCameraRotator.on = false;
-        const translation = new THREE.Matrix4().makeTranslation(0, 0, 1);
+        const translation = new THREE.Matrix4().makeTranslation(0, 0, 2.2);
         this.avatarRig.object3D.updateMatrices();
         setMatrixWorld(this.viewingRig.object3D, this.avatarRig.object3D.matrixWorld);
         if (scene.is("vr-mode")) {
