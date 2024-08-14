@@ -64,11 +64,10 @@ AFRAME.registerComponent("avatar-animation-change", {
     this.movementVector.subVectors(this.currentPosition, this.lastPosition);
 
     const movementMagnitude = this.movementVector.length();
-    const isMoving = movementMagnitude > 0.0005; // Sensitivity for detecting movement
+    const isMoving = movementMagnitude > 0.0005;
 
-    // Set thresholds for walking and running based on movement magnitude
-    const walkThreshold = 0.002;  // Slight movement causes walking
-    const runThreshold = 0.01;    // Larger movement causes running
+    const walkThreshold = 0.002;
+    const runThreshold = 0.006;
 
     let isRunning = false;
     let isWalking = false;
@@ -80,7 +79,6 @@ AFRAME.registerComponent("avatar-animation-change", {
     }
 
     if (isMoving) {
-      // Calculate the angle in relation to the camera's forward direction
       const cameraDirection = new THREE.Vector3();
       this.el.sceneEl.camera.getWorldDirection(cameraDirection);
 
@@ -88,15 +86,14 @@ AFRAME.registerComponent("avatar-animation-change", {
       const cross = new THREE.Vector3().crossVectors(cameraDirection, this.movementVector);
       const isLeft = cross.y > 0;
 
-      // Map movement to animations based on angle and speed
       if (angle < Math.PI / 8) {
-        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING : ANIMATIONS.WALKING); // Forward
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING : ANIMATIONS.WALKING);
       } else if (angle > 7 * Math.PI / 8) {
-        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_BACKWARD : ANIMATIONS.WALKING_BACKWARD); // Backward
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_BACKWARD : ANIMATIONS.WALKING_BACKWARD);
       } else if (isLeft) {
-        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_LEFT : ANIMATIONS.WALKING_LEFT); // Left
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_LEFT : ANIMATIONS.WALKING_LEFT);
       } else {
-        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_RIGHT : ANIMATIONS.WALKING_RIGHT); // Right
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_RIGHT : ANIMATIONS.WALKING_RIGHT);
       }
     } else {
       this.setCurrentAnimation(ANIMATIONS.IDLE);
@@ -129,7 +126,6 @@ AFRAME.registerComponent("avatar-animation-play", {
   remove() {
     if (this.mixer) {
       this.mixer.stopAllAction();
-
       if (this.avatarRoot) {
         this.mixer.uncacheRoot(this.avatarRoot);
       }
@@ -138,43 +134,34 @@ AFRAME.registerComponent("avatar-animation-play", {
 
   findNetworkAvatarEl() {
     let currentObject = this.el;
-
     while (!(currentObject.components && currentObject.components["networked-avatar"])) {
       currentObject = currentObject.parentEl;
-
       if (!currentObject) {
         return null;
       }
     }
-
     return currentObject;
   },
 
   findAvatarRoot() {
     let currentObject = this.el.object3D;
-
     while (currentObject.name !== "AvatarRoot") {
       currentObject = currentObject.parent;
-
       if (!currentObject) {
         return null;
       }
     }
-
     return currentObject;
   },
 
   findAnimations() {
     let currentObject = this.el.object3D;
-
     while (currentObject.animations.length === 0) {
       currentObject = currentObject.parent;
-
       if (!currentObject) {
         return [];
       }
     }
-
     return currentObject.animations;
   },
 
@@ -190,12 +177,10 @@ AFRAME.registerComponent("avatar-animation-play", {
       this.mixer.stopAllAction();
       const action = this.mixer.clipAction(this.currentClip);
       action.clampWhenFinished = true;
-      action.timeScale = 1; // Adjust animation speed as needed
-
+      action.timeScale = animationName.includes("RUNNING") ? 1.5 : 1; // Adjust animation speed for running
       if (animationName === ANIMATIONS.IDLE) {
         action.paused = true;
       }
-
       action.play();
     }
   },
