@@ -16,12 +16,25 @@ export const ANIMATIONS = {
 
 AFRAME.registerComponent("avatar-animation-change", {
   userinput: null,
+  isMobile: AFRAME.utils.device.isMobile(),
 
   init() {
     this.userinput = AFRAME.scenes[0].systems.userinput;
+    this.lastPosition = new THREE.Vector3();
+    this.currentPosition = new THREE.Vector3();
+    this.movementVector = new THREE.Vector3();
   },
 
   tick() {
+    if (this.isMobile) {
+      this.handleMobileAnimation();
+    } else {
+      this.handleDesktopAnimation();
+    }
+  },
+
+  handleDesktopAnimation() {
+    // Keep the existing desktop animation logic
     const vector = this.userinput.get(paths.actions.characterAcceleration);
     const boost = this.userinput.get(paths.actions.boost);
 
@@ -47,9 +60,38 @@ AFRAME.registerComponent("avatar-animation-change", {
     }
   },
 
+  handleMobileAnimation() {
+    this.el.object3D.getWorldPosition(this.currentPosition);
+    this.movementVector.subVectors(this.currentPosition, this.lastPosition);
+    
+    const movementMagnitude = this.movementVector.length();
+    const isMoving = movementMagnitude > 0.001; // Lowered threshold for more sensitivity
+    const isRunning = movementMagnitude > 0.01; // Adjusted threshold for running
+  
+    if (isMoving) {
+      // Correct angle calculation for proper joystick mapping
+      let angle = Math.atan2(-this.movementVector.x, this.movementVector.z);
+      angle = (angle + 2 * Math.PI) % (2 * Math.PI); // Normalize angle to 0-2π range
+  
+      // Map angle to animations with left and right swapped
+      if (angle > 7 * Math.PI / 4 || angle <= Math.PI / 4) {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING : ANIMATIONS.WALKING);
+      } else if (angle > Math.PI / 4 && angle <= 3 * Math.PI / 4) {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_RIGHT : ANIMATIONS.WALKING_RIGHT);
+      } else if (angle > 3 * Math.PI / 4 && angle <= 5 * Math.PI / 4) {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_BACKWARD : ANIMATIONS.WALKING_BACKWARD);
+      } else {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_LEFT : ANIMATIONS.WALKING_LEFT);
+      }
+    } else {
+      this.setCurrentAnimation(ANIMATIONS.IDLE);
+    }
+  
+    this.lastPosition.copy(this.currentPosition);
+  },
+
   setCurrentAnimation(animationName) {
     const attrs = this.el.getAttribute("networked-avatar");
-
     if (attrs.avatar_pose !== animationName) {
       this.el.setAttribute("networked-avatar", { avatar_pose: animationName });
     }
