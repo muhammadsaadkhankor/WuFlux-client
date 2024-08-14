@@ -19,7 +19,6 @@ AFRAME.registerComponent("avatar-animation-change", {
 
   init() {
     this.userinput = AFRAME.scenes[0].systems.userinput;
-    console.log('Avatar Animation Component Initialized');
   },
 
   tick() {
@@ -28,9 +27,7 @@ AFRAME.registerComponent("avatar-animation-change", {
 
     if (vector) {
       const [right, front] = vector;
-      const isRunning = boost || Math.abs(right) > 0.5 || Math.abs(front) > 0.5;
-
-      console.log('Vector:', vector, 'IsRunning:', isRunning);
+      const isRunning = boost || Math.abs(right) > 1 || Math.abs(front) > 1;
 
       if (front === 0 && right === 0) {
         this.setCurrentAnimation(ANIMATIONS.IDLE);
@@ -54,7 +51,6 @@ AFRAME.registerComponent("avatar-animation-change", {
     const attrs = this.el.getAttribute("networked-avatar");
 
     if (attrs.avatar_pose !== animationName) {
-      console.log('Setting Animation:', animationName);
       this.el.setAttribute("networked-avatar", { avatar_pose: animationName });
     }
   }
@@ -71,7 +67,6 @@ AFRAME.registerComponent("avatar-animation-play", {
     this.avatarRoot = this.findAvatarRoot();
     this.mixer = new THREE.AnimationMixer(this.avatarRoot);
     this.networkedAvatar = this.findNetworkAvatarEl(this.el);
-    console.log('Avatar Animation Play Component Initialized');
   },
 
   remove() {
@@ -82,6 +77,48 @@ AFRAME.registerComponent("avatar-animation-play", {
         this.mixer.uncacheRoot(this.avatarRoot);
       }
     }
+  },
+
+  findNetworkAvatarEl() {
+    let currentObject = this.el;
+
+    while (!(currentObject.components && currentObject.components["networked-avatar"])) {
+      currentObject = currentObject.parentEl;
+
+      if (!currentObject) {
+        return null;
+      }
+    }
+
+    return currentObject;
+  },
+
+  findAvatarRoot() {
+    let currentObject = this.el.object3D;
+
+    while (currentObject.name !== "AvatarRoot") {
+      currentObject = currentObject.parent;
+
+      if (!currentObject) {
+        return null;
+      }
+    }
+
+    return currentObject;
+  },
+
+  findAnimations() {
+    let currentObject = this.el.object3D;
+
+    while (currentObject.animations.length === 0) {
+      currentObject = currentObject.parent;
+
+      if (!currentObject) {
+        return [];
+      }
+    }
+
+    return currentObject.animations;
   },
 
   playAnimation(animationName) {
@@ -99,11 +136,10 @@ AFRAME.registerComponent("avatar-animation-play", {
       action.timeScale = 1; // Adjust animation speed as needed
 
       if (animationName === ANIMATIONS.IDLE) {
-        action.paused = false; // Ensure idle animation is not paused inadvertently
+        action.paused = true;
       }
 
       action.play();
-      console.log('Playing Animation:', animationName);
     }
   },
 
