@@ -14,17 +14,11 @@ export const ANIMATIONS = {
   FLYING: "Fly"
 };
 
-// Component to handle animation state changes based on input
 AFRAME.registerComponent("avatar-animation-change", {
   userinput: null,
 
   init() {
     this.userinput = AFRAME.scenes[0].systems.userinput;
-    this.isMobile = this.detectMobile(); // Detect if the user is on a mobile device
-  },
-
-  detectMobile() {
-    return /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
   },
 
   tick() {
@@ -62,7 +56,6 @@ AFRAME.registerComponent("avatar-animation-change", {
   }
 });
 
-// Component to handle animation playback using AnimationMixer
 AFRAME.registerComponent("avatar-animation-play", {
   animations: null,
   clock: null,
@@ -74,11 +67,6 @@ AFRAME.registerComponent("avatar-animation-play", {
     this.avatarRoot = this.findAvatarRoot();
     this.mixer = new THREE.AnimationMixer(this.avatarRoot);
     this.networkedAvatar = this.findNetworkAvatarEl(this.el);
-    this.isMobile = this.detectMobile(); // Detect if the user is on a mobile device
-  },
-
-  detectMobile() {
-    return /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
   },
 
   remove() {
