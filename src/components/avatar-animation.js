@@ -62,30 +62,31 @@ AFRAME.registerComponent("avatar-animation-change", {
   handleMobileAnimation() {
     this.el.object3D.getWorldPosition(this.currentPosition);
     this.movementVector.subVectors(this.currentPosition, this.lastPosition);
-
+  
     const movementMagnitude = this.movementVector.length();
     const isMoving = movementMagnitude > 0.0005;
-
-    const walkThreshold = 0.002;
-    const runThreshold = 0.006;
-
+  
+    // Adjust these thresholds to control sensitivity on mobile devices
+    const walkThreshold = 0.004; // Increase this to make walking more distinct
+    const runThreshold = 0.012;  // Increase this to make running require more movement
+  
     let isRunning = false;
     let isWalking = false;
-
+  
     if (movementMagnitude > runThreshold) {
       isRunning = true;
     } else if (movementMagnitude > walkThreshold) {
       isWalking = true;
     }
-
+  
     if (isMoving) {
       const cameraDirection = new THREE.Vector3();
       this.el.sceneEl.camera.getWorldDirection(cameraDirection);
-
+  
       const angle = this.movementVector.angleTo(cameraDirection);
       const cross = new THREE.Vector3().crossVectors(cameraDirection, this.movementVector);
       const isLeft = cross.y > 0;
-
+  
       if (angle < Math.PI / 8) {
         this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING : ANIMATIONS.WALKING);
       } else if (angle > 7 * Math.PI / 8) {
@@ -98,7 +99,7 @@ AFRAME.registerComponent("avatar-animation-change", {
     } else {
       this.setCurrentAnimation(ANIMATIONS.IDLE);
     }
-
+  
     this.lastPosition.copy(this.currentPosition);
   },
 
@@ -167,20 +168,19 @@ AFRAME.registerComponent("avatar-animation-play", {
 
   playAnimation(animationName) {
     if (this.currentClip) {
-      this.mixer.stopAllAction();
-      this.mixer.uncacheClip(this.currentClip);
+      const previousAction = this.mixer.clipAction(this.currentClip);
+      previousAction.fadeOut(0.1); // Smooth fade-out of previous animation
     }
-
+  
     this.currentClip = AnimationClip.findByName(this.animations, animationName);
-
+  
     if (this.currentClip) {
-      this.mixer.stopAllAction();
       const action = this.mixer.clipAction(this.currentClip);
+      action.reset(); // Reset to the beginning of the animation
+      action.fadeIn(0.1); // Smooth fade-in of new animation
       action.clampWhenFinished = true;
-      action.timeScale = animationName.includes("RUNNING") ? 1.5 : 1; // Adjust animation speed for running
-      if (animationName === ANIMATIONS.IDLE) {
-        action.paused = true;
-      }
+      action.timeScale = animationName.includes("RUNNING") ? 1.5 : 1;
+      action.setLoop(THREE.LoopRepeat);
       action.play();
     }
   },
