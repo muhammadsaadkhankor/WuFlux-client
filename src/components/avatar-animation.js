@@ -34,7 +34,6 @@ AFRAME.registerComponent("avatar-animation-change", {
   },
 
   handleDesktopAnimation() {
-    // Keep the existing desktop animation logic
     const vector = this.userinput.get(paths.actions.characterAcceleration);
     const boost = this.userinput.get(paths.actions.boost);
 
@@ -63,30 +62,46 @@ AFRAME.registerComponent("avatar-animation-change", {
   handleMobileAnimation() {
     this.el.object3D.getWorldPosition(this.currentPosition);
     this.movementVector.subVectors(this.currentPosition, this.lastPosition);
-    
+
     const movementMagnitude = this.movementVector.length();
-    const isMoving = movementMagnitude > 0.001; // Lowered threshold for more sensitivity
-    const isRunning = movementMagnitude > 0.01; // Adjusted threshold for running
-  
+    const isMoving = movementMagnitude > 0.0005; // Sensitivity for detecting movement
+
+    // Set thresholds for walking and running based on movement magnitude
+    const walkThreshold = 0.002;  // Slight movement causes walking
+    const runThreshold = 0.01;    // Larger movement causes running
+
+    let isRunning = false;
+    let isWalking = false;
+
+    if (movementMagnitude > runThreshold) {
+      isRunning = true;
+    } else if (movementMagnitude > walkThreshold) {
+      isWalking = true;
+    }
+
     if (isMoving) {
-      // Correct angle calculation for proper joystick mapping
-      let angle = Math.atan2(-this.movementVector.x, this.movementVector.z);
-      angle = (angle + 2 * Math.PI) % (2 * Math.PI); // Normalize angle to 0-2π range
-  
-      // Map angle to animations with left and right swapped
-      if (angle > 7 * Math.PI / 4 || angle <= Math.PI / 4) {
-        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING : ANIMATIONS.WALKING);
-      } else if (angle > Math.PI / 4 && angle <= 3 * Math.PI / 4) {
-        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_RIGHT : ANIMATIONS.WALKING_RIGHT);
-      } else if (angle > 3 * Math.PI / 4 && angle <= 5 * Math.PI / 4) {
-        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_BACKWARD : ANIMATIONS.WALKING_BACKWARD);
+      // Calculate the angle in relation to the camera's forward direction
+      const cameraDirection = new THREE.Vector3();
+      this.el.sceneEl.camera.getWorldDirection(cameraDirection);
+
+      const angle = this.movementVector.angleTo(cameraDirection);
+      const cross = new THREE.Vector3().crossVectors(cameraDirection, this.movementVector);
+      const isLeft = cross.y > 0;
+
+      // Map movement to animations based on angle and speed
+      if (angle < Math.PI / 8) {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING : ANIMATIONS.WALKING); // Forward
+      } else if (angle > 7 * Math.PI / 8) {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_BACKWARD : ANIMATIONS.WALKING_BACKWARD); // Backward
+      } else if (isLeft) {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_LEFT : ANIMATIONS.WALKING_LEFT); // Left
       } else {
-        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_LEFT : ANIMATIONS.WALKING_LEFT);
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_RIGHT : ANIMATIONS.WALKING_RIGHT); // Right
       }
     } else {
       this.setCurrentAnimation(ANIMATIONS.IDLE);
     }
-  
+
     this.lastPosition.copy(this.currentPosition);
   },
 
