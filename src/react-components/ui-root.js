@@ -73,9 +73,8 @@ import { ReactComponent as VRIcon } from "./icons/VR.svg";
 import { ReactComponent as LeaveIcon } from "./icons/Leave.svg";
 import { ReactComponent as EnterIcon } from "./icons/Enter.svg";
 import { ReactComponent as InviteIcon } from "./icons/Invite.svg";
-import { ReactComponent as Third_peron_view } from "./icons/flipview.svg"
+import { ReactComponent as FlipViewIcon } from "./icons/flip.svg";
 import { ReactComponent as AI_TA_icon } from "./icons/AI_TA.svg";
-// import { ReactComponent as ShareIcon } from "./icons/Share.svg";
 
 import hubsLogo from "../assets/images/hubs-logo.png";
 import { PeopleSidebarContainer, userFromPresence } from "./room/PeopleSidebarContainer";
@@ -1668,18 +1667,17 @@ class UIRoot extends Component {
                     )}
                     {entered && (
                       <ToolbarButton
-                        icon={<Third_peron_view />}
-                        label={<FormattedMessage id="toolbar.camera-view" defaultMessage="FlipView" />}
-                        onClick={() => {
-                          const cameraMode = AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode;
-                          if (cameraMode === CAMERA_MODE_FIRST_PERSON) {
-                            AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode = CAMERA_MODE_THIRD_PERSON_VIEW;
-                          }
-                          if (cameraMode === CAMERA_MODE_THIRD_PERSON_VIEW) {
-                            AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode = CAMERA_MODE_FIRST_PERSON;
-                          }
-                        }}
-                      />
+                      icon={<FlipViewIcon />}
+                      label={<FormattedMessage id="toolbar.camera-view" defaultMessage="Change POV" />}
+                      onClick={() => {
+                        const cameraMode = AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode;
+                        if (cameraMode === CAMERA_MODE_FIRST_PERSON) {
+                          AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode = CAMERA_MODE_THIRD_PERSON_VIEW;
+                        } else if (cameraMode === CAMERA_MODE_THIRD_PERSON_VIEW) {
+                          AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode = CAMERA_MODE_FIRST_PERSON;
+                        }
+                      }}
+                    />
                     )}
                     {
                     <ToolbarButton
