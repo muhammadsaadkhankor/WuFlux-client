@@ -5,15 +5,43 @@ import './HealthchatmenuStyle.css';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 import { FaMicrophone, FaPaperPlane } from 'react-icons/fa';
 
-import { getMessagesFromStorage, saveMessagesToStorage } from './HealthChatStorage';
+// Updated storage functions
+const getMessagesFromStorage = () => {
+    const savedMessages = sessionStorage.getItem('tempChatMessages');
+    return savedMessages ? JSON.parse(savedMessages) : [];
+};
+
+const saveMessagesToStorage = (messages) => {
+    sessionStorage.setItem('tempChatMessages', JSON.stringify(messages));
+};
+
+const clearMessagesFromStorage = () => {
+    sessionStorage.removeItem('tempChatMessages');
+};
 
 const ChatComponent = ({ onClose }) => {
-    const [messages, setMessages] = useState(() => getMessagesFromStorage());
+    const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const [isListening, setIsListening] = useState(false);
     const textareaRef = useRef(null);
 
     const { transcript, resetTranscript, browserSupportsSpeechRecognition } = useSpeechRecognition();
+
+    useEffect(() => {
+        // Load messages from storage when component mounts
+        setMessages(getMessagesFromStorage());
+
+        // Clear messages from storage when the page is about to unload (refresh or close)
+        const handleBeforeUnload = () => {
+            clearMessagesFromStorage();
+        };
+
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, []);
 
     useEffect(() => {
         if (isListening) {
@@ -28,10 +56,6 @@ const ChatComponent = ({ onClose }) => {
         }
     }, [newMessage]);
 
-    useEffect(() => {
-        saveMessagesToStorage(messages);
-    }, [messages]);
-
     if (!browserSupportsSpeechRecognition) {
         return <span>Browser doesn't support speech recognition.</span>;
     }
@@ -43,7 +67,6 @@ const ChatComponent = ({ onClose }) => {
             setNewMessage('');
             resetTranscript();
 
-            // Send message to the backend
             try {
                 const response = await fetch('http://localhost:3000/chat', {
                     method: 'POST',
@@ -56,10 +79,8 @@ const ChatComponent = ({ onClose }) => {
                 const data = await response.json();
                 const botMessage = data.message;
 
-                // Display bot message
-                setMessages([...newMessages, { text: botMessage, self: false }]);
+                setMessages(prevMessages => [...prevMessages, { text: botMessage, self: false }]);
 
-                // Convert bot message to speech
                 const utterance = new SpeechSynthesisUtterance(botMessage);
                 window.speechSynthesis.speak(utterance);
 
@@ -92,8 +113,8 @@ const ChatComponent = ({ onClose }) => {
     };
 
     const handleClose = () => {
-        // Stop any ongoing speech synthesis
         window.speechSynthesis.cancel();
+        saveMessagesToStorage(messages); // Save messages when closing the chat
         onClose();
     };
 
