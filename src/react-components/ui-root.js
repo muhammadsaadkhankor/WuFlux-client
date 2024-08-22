@@ -75,7 +75,7 @@ import { ReactComponent as EnterIcon } from "./icons/Enter.svg";
 import { ReactComponent as InviteIcon } from "./icons/Invite.svg";
 // import { ReactComponent as FlipViewIcon } from "./icons/flip.svg";
 import "./stylePoV.css"
-import flipViewIconImage from "./flip.png"
+import flipViewIconImage from "../assets/images/flip.png";
 import { ReactComponent as AI_TA_icon } from "./icons/AI_TA.svg";
 
 import hubsLogo from "../assets/images/hubs-logo.png";
