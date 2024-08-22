@@ -74,7 +74,7 @@ import { ReactComponent as LeaveIcon } from "./icons/Leave.svg";
 import { ReactComponent as EnterIcon } from "./icons/Enter.svg";
 import { ReactComponent as InviteIcon } from "./icons/Invite.svg";
 // import { ReactComponent as FlipViewIcon } from "./icons/flip.svg";
-import "/home/saad/hubs_ui/hubs/src/react-components/stylePoV.css"
+import "./stylePoV.css"
 import flipViewIconImage from "./flip.png" // Import your image
 import { ReactComponent as AI_TA_icon } from "./icons/AI_TA.svg";
 
