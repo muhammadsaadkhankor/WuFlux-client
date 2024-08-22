@@ -75,7 +75,6 @@ import { ReactComponent as EnterIcon } from "./icons/Enter.svg";
 import { ReactComponent as InviteIcon } from "./icons/Invite.svg";
 // import { ReactComponent as FlipViewIcon } from "./icons/flip.svg";
 import "./stylePoV.css"
-import flipViewIconImage from "./flip.png"
 import { ReactComponent as AI_TA_icon } from "./icons/AI_TA.svg";
 
 import hubsLogo from "../assets/images/hubs-logo.png";
@@ -112,6 +111,9 @@ import { ChatContextProvider } from "./room/contexts/ChatContext";
 import ChatToolbarButton from "./room/components/ChatToolbarButton/ChatToolbarButton";
 import SeePlansCTA from "./room/components/SeePlansCTA/SeePlansCTA";
 import { CAMERA_MODE_THIRD_PERSON_VIEW, CAMERA_MODE_FIRST_PERSON } from "../systems/camera-system";
+
+
+const flipViewIconImage = "https://raw.githubusercontent.com/muhammadsaadkhankori/ZapauraUI/main/flip.png";
 
 const avatarEditorDebug = qsTruthy("avatarEditorDebug");
 
