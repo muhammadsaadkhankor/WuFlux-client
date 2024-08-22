@@ -73,7 +73,9 @@ import { ReactComponent as VRIcon } from "./icons/VR.svg";
 import { ReactComponent as LeaveIcon } from "./icons/Leave.svg";
 import { ReactComponent as EnterIcon } from "./icons/Enter.svg";
 import { ReactComponent as InviteIcon } from "./icons/Invite.svg";
-import { ReactComponent as FlipViewIcon } from "./icons/flip.svg";
+// import { ReactComponent as FlipViewIcon } from "./icons/flip.svg";
+import "/home/saad/hubs_ui/hubs/src/react-components/stylePoV.css"
+import flipViewIconImage from "./flip.png" // Import your image
 import { ReactComponent as AI_TA_icon } from "./icons/AI_TA.svg";
 
 import hubsLogo from "../assets/images/hubs-logo.png";
@@ -1667,8 +1669,8 @@ class UIRoot extends Component {
                     )}
                     {entered && (
                       <ToolbarButton
-                      icon={<FlipViewIcon />}
-                      label={<FormattedMessage id="toolbar.camera-view" defaultMessage="Change POV" />}
+                      icon={<img src={flipViewIconImage} alt="Flip View" className="icon-image" />}
+                      label={<FormattedMessage id="toolbar.camera-view" defaultMessage="Change PoV" />}
                       onClick={() => {
                         const cameraMode = AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode;
                         if (cameraMode === CAMERA_MODE_FIRST_PERSON) {
