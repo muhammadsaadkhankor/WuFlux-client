@@ -1685,8 +1685,8 @@ class UIRoot extends Component {
                     <ToolbarButton
                     icon={<AI_TA_icon />}
                     label={<FormattedMessage id="toolbar.doctor" defaultMessage="AI TA" />}
-                    onClick={() => this.setState(prevState => ({ showHealthChatMenu: !prevState.showHealthChatMenu }))}
-                  />
+                    onClick={() => this.setState({ showHealthChatMenu: true })}
+                    />
                   }
                     {entered && isMobileVR && (
                       <ToolbarButton
