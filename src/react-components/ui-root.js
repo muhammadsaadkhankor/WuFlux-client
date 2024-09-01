@@ -29,7 +29,7 @@ import { isIOS } from "../utils/is-mobile";
 import ProfileEntryPanel from "./profile-entry-panel";
 import MediaBrowserContainer from "./media-browser";
 
-import ChatComponent from "./HealthChatMenu";
+import ChatComponent from "./AI_TA/AI_TA.js";
 
 import EntryStartPanel from "./entry-start-panel.js";
 import AvatarEditor from "./avatar-editor";
@@ -1685,8 +1685,8 @@ class UIRoot extends Component {
                     <ToolbarButton
                     icon={<AI_TA_icon />}
                     label={<FormattedMessage id="toolbar.doctor" defaultMessage="AI TA" />}
-                    onClick={() => this.setState({ showHealthChatMenu: true })}
-                    />
+                    onClick={() => this.setState(prevState => ({ showHealthChatMenu: !prevState.showHealthChatMenu }))}
+                  />
                   }
                     {entered && isMobileVR && (
                       <ToolbarButton
