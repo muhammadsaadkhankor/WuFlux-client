@@ -1,0 +1,59 @@
+.navbar-nav .nav-item {
+    margin-left: 15px;
+    position: relative;
+  }
+  
+  .navbar-nav .nav-link {
+    color: #fff;
+    padding: 10px 15px;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .navbar-nav .nav-link:hover {
+    color: #f50; /* Matches the button color */
+    background-color: rgba(255, 255, 255, 0.1); /* Adds a subtle background on hover */
+    border-radius: 5px;
+  }
+  
+  .navbar-nav .nav-link.active {
+    color: #f50; /* Highlights the active link */
+    border-bottom: 2px solid #f50; /* Adds an underline to the active link */
+  }
+  
+  /* Scene Editor Button */
+  .btn-orange {
+    background-color: #f50; /* Adjust the color to match your brand */
+    border: none;
+    color: #fff;
+    font-weight: bold;
+    padding: 10px 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .btn-orange:hover {
+    background-color: #f60; /* Slightly lighter or darker for hover effect */
+  }
+  
+  /* Mobile specific adjustments */
+  @media (max-width: 991px) {
+    .navbar-nav .nav-item {
+      margin-left: 0;
+      margin-bottom: 10px; /* Space between items in mobile view */
+    }
+  
+    .navbar-nav .nav-link, .btn-orange {
+      display: block;
+      text-align: center; /* Center the text in mobile view */
+      padding: 10px;
+      font-size: 16px; /* Slightly larger text for easier clicking */
+    }
+  
+    .navbar-collapse {
+      text-align: center;
+    }
+  }
+  

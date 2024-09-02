@@ -1,0 +1,122 @@
+.gallery-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 50px; /* Increase gap for more space between cards */
+    justify-content: center;
+    margin-top: 50px;
+    margin-left: 100px;
+    margin-right: 100px;
+    background-color: #000000; 
+}
+
+.gallery-card {
+    background: #323232;
+    border: 1px solid #ddd;
+    text-decoration: none;
+    border-radius: 15px; 
+    overflow: hidden; 
+    margin-bottom: 24px; /* Increase margin-bottom for more space between rows */
+    width: 300px;
+    position: relative; 
+    transition: transform 0.3s ease; 
+    height: auto; /* Remove fixed height to allow content to determine card height */
+}
+
+.gallery-card:hover {
+    transform: scale(1.01); 
+}
+
+.gallery-card img {
+    width: 100%;
+    height: auto; /* Make the image height automatic to maintain aspect ratio */
+    display: block;
+    border-radius: 15px 15px 0 0; /* Adjust border-radius to only top corners */
+}
+
+.gallery-card-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px; /* Add padding to the inner content */
+}
+
+.gallery-card-label {
+    text-align: center;
+    font-size: 18px; /* Increase font size for better readability */
+    font-weight: bold;
+    margin-top: 12px; /* Add margin above the label */
+    color: #ffffff; /* Set the label text color to white */
+    background-color: #444; /* Add a background color to make the text stand out */
+    padding: 8px 12px; /* Add padding around the text */
+    border-radius: 8px; /* Slightly round the corners of the label */
+    width: 100%; /* Ensure the label takes up full width */
+    box-sizing: border-box; /* Ensure padding doesn't affect width */
+}
+
+.card-body {
+    padding: 8px 16px;
+}
+
+.card-title {
+    font-size: 1.25rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: white;
+}
+
+.card-text {
+    font-size: 1rem;
+    text-align: justify;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .gallery-card {
+        flex: 0 1 calc(45% - 16px); 
+    }
+}
+
+@media (max-width: 576px) {
+    .gallery-card {
+        flex: 0 1 100%; 
+    }
+}
+
+.introtitle {
+    background-color: #000000;
+    text-align: center; /* Center align the text */
+    padding-top: 20px; /* Add space at the top */
+}
+
+.introsection {
+    margin-top: 10px;
+}
+
+.introtitle_ {
+    background: linear-gradient(to right, white, teal, blue, purple);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent; 
+    font-size: 3rem; 
+    font-weight: bold; 
+    text-align: center; /* Center align the text */
+}
+
+.below-title-image {
+    margin-top: 10px; 
+    width: 100%; 
+    max-width: 600px; 
+    border-radius: 10px; 
+    display: block;
+    margin-left: auto; 
+    margin-right: auto; /* Center the image */
+}
+
+.expmessage {
+    text-align: center; /* Center align the text */
+    font-size: 20px;
+    font-style: oblique;
+    color: #ddd;
+    margin-bottom: 0; /* Remove any bottom margin */
+    padding-bottom: 0; /* Remove any bottom padding */
+}
