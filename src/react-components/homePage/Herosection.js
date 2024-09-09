@@ -1,13 +1,12 @@
 import React, { useEffect } from 'react';
 import './style/Herosection.css';
-import heroImage from '../../assets/images/B.png'; 
 import { createAndRedirectToNewHub } from '../../utils/phoenix-utils';
 
 const HeroSection = () => {
   useEffect(() => {
     console.log("HeroSection mounted");
   }, []);
-  
+
   const handleExploreClick = () => {
     console.log("Explore button clicked");
     createAndRedirectToNewHub(null, null, true);
@@ -15,12 +14,7 @@ const HeroSection = () => {
 
   return React.createElement(
     'header',
-    { className: 'hero-section' },
-    React.createElement('img', {
-      src: heroImage, // Use the imported image here
-      alt: 'Hero Image',
-      className: 'hero-image' // Add any custom CSS classes as needed
-    }),
+    { className: 'hero-section' }, // The background image will be set in the CSS
     React.createElement(
       'div',
       { className: 'hero-content' },
