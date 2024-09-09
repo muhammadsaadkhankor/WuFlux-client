@@ -22,8 +22,8 @@ function HomeRoot() {
     <WrappedIntlProvider>
       <ThemeProvider store={store}>
         <AuthContextProvider store={store}>
+        <HeroSection />
           <Navbar />
-          <HeroSection />
           <ImageGallery />
           <Footer />
         </AuthContextProvider>
