@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './style/Imagegallery.css';
-import heroImage from '../../assets/images/devices_icon.png'; // Assuming this is your hero image path
-import { usePublicRooms } from '../home/usePublicRooms'; // Adjust the import path as needed
-import { scaledThumbnailUrlFor } from '../../utils/media-url-utils'; // Ensure this path is correct
+import heroImage from '../../assets/images/devices_icon.png'; 
+import { usePublicRooms } from '../home/usePublicRooms'; 
+import { scaledThumbnailUrlFor } from '../../utils/media-url-utils'; 
 
 const ImageGallery = () => {
   const { results: publicRooms } = usePublicRooms();
@@ -12,8 +12,8 @@ const ImageGallery = () => {
   useEffect(() => {
     if (publicRooms && publicRooms.length > 0) {
       const formattedRooms = publicRooms.map((room) => {
-        const url = `/hub.html?hub_id=${room.id}`;  // Construct the desired URL format
-        console.log(`Room URL: ${url}`);  // Log the URL for debugging
+        const url = `/hub.html?hub_id=${room.id}`;  
+        console.log(`Room URL: ${url}`); 
 
         return {
           img: scaledThumbnailUrlFor(room.images?.preview?.url || heroImage),  // Use room image or a default image
