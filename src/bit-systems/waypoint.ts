@@ -101,11 +101,13 @@ function* trySpawnIntoOccupiable(world: HubsWorld, characterController: Characte
 }
 
 function* moveToSpawnPointJob(world: HubsWorld, characterController: CharacterControllerSystem) {
-  if (yield* trySpawnIntoOccupiable(world, characterController)) return;
+  const spawnPoints = waypointQuery(world).filter(eid => {
+    return (Waypoint.flags[eid] & WaypointFlags.canBeSpawnPoint) && findAncestorWithComponent(world, SceneRoot, eid);
+  });
 
-  const spawnPoints = nonOccupiableSpawnPoints(world);
   if (spawnPoints.length) {
-    const waypoint = spawnPoints[Math.floor(Math.random() * spawnPoints.length)];
+    // Always use the first spawn point
+    const waypoint = spawnPoints[0];
     moveToWaypoint(world, waypoint, characterController, true);
   } else {
     console.warn("Could not find any available spawn points, spawning at the origin.");
@@ -135,7 +137,7 @@ function moveToWaypoint(
 
   characterController.enqueueWaypointTravelTo(
     obj.matrixWorld,
-    instant || !window.APP.store.state.preferences.animateWaypointTransitions, // TODO: Use store-instance
+    instant || !window.APP.store.state.preferences.animateWaypointTransitions,
     {
       willDisableMotion: !!(Waypoint.flags[eid] & WaypointFlags.willDisableMotion),
       willDisableTeleporting: !!(Waypoint.flags[eid] & WaypointFlags.willDisableTeleporting),
@@ -143,6 +145,13 @@ function moveToWaypoint(
       willMaintainInitialOrientation: !!(Waypoint.flags[eid] & WaypointFlags.willMaintainInitialOrientation)
     }
   );
+
+  // Optionally, still mark the waypoint as occupied, but don't prevent spawning
+  if (hasComponent(world, NetworkedWaypoint, eid)) {
+    takeSoftOwnership(world, eid);
+    NetworkedWaypoint.occupied[eid] = 1;
+    myOccupiedWaypoint = eid;
+  }
 }
 
 const hoveredLeftWaypointQuery = defineQuery([Waypoint, HoveredRemoteLeft]);
