@@ -75,20 +75,17 @@ const ImageGallery = () => {
 
   useEffect(() => {
     if (publicRooms && publicRooms.length > 0) {
-      // Sort rooms by member_count like in the HomePage
       const sortedRooms = publicRooms.sort((a, b) => b.member_count - a.member_count);
 
-      // Format the room data for display
       const formattedRooms = sortedRooms.map((room) => {
-        // Dynamically construct URL as done in HomePage.js
-        const url = `/rooms/${room.id}`; // Assuming rooms are accessed through a '/rooms/:id' pattern
+        const url = `/rooms/${room.id}`;
         console.log(`Room URL: ${url}`);
 
         return {
-          img: scaledThumbnailUrlFor(room.images?.preview?.url || heroImage),  // Use room image or a default image
-          url,  // Assign the constructed URL
+          img: scaledThumbnailUrlFor(room.images?.preview?.url || heroImage),
+          url,
           title: room.name || "Untitled Room", 
-          memberCount: room.member_count // Display member count (optional)
+          memberCount: room.member_count
         };
       });
 
@@ -115,9 +112,9 @@ const ImageGallery = () => {
             <div className="gallery-card-inner">
               <img src={room.img} alt={`Room ${index + 1}`} className="card-image" />
               <div className="gallery-card-label">
+
                 <h3>{room.title}</h3>
-                {/* Display member count if available */}
-                {room.memberCount && <p>{room.memberCount} members</p>}
+                
               </div>
             </div>
           </a>
