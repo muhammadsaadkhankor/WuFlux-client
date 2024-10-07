@@ -118,10 +118,11 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000;
-  }
-  
-  .iframe-content {
+    z-index: 1000; /* Ensure modal is above other elements */
+}
+
+.iframe-content {
+    position: relative; /* Set position relative to contain the close button */
     background-color: #000000;
     padding: 20px;
     border-radius: 15px;
@@ -130,26 +131,31 @@
     max-height: 80vh;
     overflow-y: auto;
     color: #ffffff;
-  }
-  
-  .close-button {
+    z-index: 1010; /* Ensure it's above the background */
+}
+
+.close-button {
     position: absolute;
     top: 10px;
     right: 20px;
     font-size: 30px;
-    color: #fff;
+    color: #ffffff;
     background: none;
     border: none;
     cursor: pointer;
-  }
-  
-  .lecture-rooms-list {
+    z-index: 1020; 
+}
+
+.close-button:hover {
+    color: red; 
+}
+
+.lecture-rooms-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 20px;
     padding: 20px 0;
-  }
-  
+}
   .lecture-room-item {
     display: flex;
     flex-direction: column;
