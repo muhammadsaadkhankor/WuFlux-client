@@ -41,7 +41,7 @@ const Navbar = () => {
     <>
       <nav className='navbar navbar-expand-lg navbar-dark bg-dark fixed-top'>
         <div className='container-fluid'>
-          <a className='navbar-brand' href='https://zapaura.com'>
+          <a className='navbar-brand' href='/'>
             ZapAura Immersive World
           </a>
           <button
