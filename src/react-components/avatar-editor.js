@@ -93,8 +93,9 @@ class GLTFBinarySplitterPlugin {
   }
 }
 
+// Helper function to load GLTF
 async function asyncGltfLoad(gltfLoader, path) {
-  return await new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     gltfLoader.load(path, resolve, undefined, reject);
   });
 }
@@ -171,6 +172,87 @@ class AvatarEditor extends Component {
     ).then(({ avatars }) => avatars[0]);
   };
 
+  // uploadAvatar = async e => {
+  //   e.preventDefault();
+
+  //   if (this.inputFiles.glb && this.inputFiles.glb instanceof File) {
+  //     const gltfLoader = new GLTFLoader();
+  //     const gltfUrl = URL.createObjectURL(this.inputFiles.glb);
+
+  //     // Load the GLB file
+  //     const gltf = await asyncGltfLoad(gltfLoader, gltfUrl);
+  //     URL.revokeObjectURL(gltfUrl);
+
+  //     // Create a group and add the loaded GLB scene to it
+  //     const group = new Group();
+  //     group.name = 'Armature';
+  //     group.add(gltf.scene);
+
+  //     // Load and add animations to the group
+  //     await loadAnimations(group, animations);
+
+  //     // Export the modified GLB file
+  //     const gltfExporter = new GLTFExporter();
+  //     const newGlb = await new Promise((resolve, reject) => {
+  //       gltfExporter.parse(
+  //         group,
+  //         glb => resolve(glb),
+  //         reject,
+  //         { binary: true, animations: group.animations, includeCustomExtensions: true }
+  //       );
+  //     });
+
+  //     // Update the inputFiles with the modified GLB
+  //     this.inputFiles.glb = new File([newGlb], "updated_avatar.glb", { type: "model/gltf-binary" });
+
+  //     // Split the GLB into GLTF and bin files
+  //     const gltfLoaderWithPlugin = new GLTFLoader().register(parser => new GLTFBinarySplitterPlugin(parser));
+  //     const updatedGltfUrl = URL.createObjectURL(this.inputFiles.glb);
+
+  //     await new Promise((resolve, reject) => {
+  //       gltfLoaderWithPlugin.load(
+  //         updatedGltfUrl,
+  //         result => {
+  //           this.inputFiles.gltf = result.files.gltf;
+  //           this.inputFiles.bin = result.files.bin;
+  //           resolve(result);
+  //         },
+  //         console.log,
+  //         reject
+  //       );
+  //     });
+
+  //     URL.revokeObjectURL(updatedGltfUrl);
+  //   }
+
+  //   this.inputFiles.thumbnail = new File([await this.preview.snapshot()], "thumbnail.png", {
+  //     type: "image/png"
+  //   });
+
+  //   const filesToUpload = ["gltf", "bin", "base_map", "emissive_map", "normal_map", "orm_map", "thumbnail"].filter(
+  //     k => this.inputFiles[k] === null || this.inputFiles[k] instanceof File
+  //   );
+
+  //   this.setState({ uploading: true });
+
+  //   const fileUploads = await Promise.all(filesToUpload.map(f => this.inputFiles[f] && upload(this.inputFiles[f])));
+  //   const avatar = {
+  //     ...this.state.avatar,
+  //     attributions: {
+  //       creator: this.state.avatar.creatorAttribution
+  //     },
+  //     files: fileUploads
+  //       .map((resp, i) => [filesToUpload[i], resp && [resp.file_id, resp.meta.access_token, resp.meta.promotion_token]])
+  //       .reduce((o, [k, v]) => ({ ...o, [k]: v }), {})
+  //   };
+
+  //   await this.createOrUpdateAvatar(avatar);
+
+  //   this.setState({ uploading: false });
+
+  //   if (this.props.onSave) this.props.onSave();
+  // };
+
   uploadAvatar = async e => {
     e.preventDefault();
 
@@ -185,6 +267,12 @@ class AvatarEditor extends Component {
       // Create a group and add the loaded GLB scene to it
       const group = new Group();
       group.name = 'Armature';
+      
+      // Add the morph target for the mouth movement
+      gltf.scene.children[0].children[1].userData["gltfExtensions"] = {
+        MOZ_hubs_components: { "morph-audio-feedback": { name: "mouthOpen", minValue: 0, maxValue: 4 } },
+      };
+
       group.add(gltf.scene);
 
       // Load and add animations to the group
@@ -251,6 +339,7 @@ class AvatarEditor extends Component {
 
     if (this.props.onSave) this.props.onSave();
   };
+
 
   deleteAvatar = async e => {
     e.preventDefault();
