@@ -5,7 +5,7 @@ const Footer = () => {
     return (
         <footer className="footer">
             <div className="footer-bottom">
-                <p>&copy; {new Date().getFullYear()} Zapaura. All Rights Reserved.</p>
+                <p>&copy; {new Date().getFullYear()} ZapAura. All Rights Reserved.</p>
             </div>
         </footer>
     );
