@@ -37,6 +37,34 @@ const animations = {
 
 const AVATARS_API = "/api/v1/avatars";
 
+function findAndApplyMorphTargets(gltf) {
+  gltf.scene.traverse((child) => {
+    if (child.isMesh && child.morphTargetDictionary) {
+      // Log available morph targets
+      console.log(`Found morph targets for mesh ${child.name}:`, 
+        Object.keys(child.morphTargetDictionary));
+      
+      // Apply audio feedback to each morph target
+      Object.keys(child.morphTargetDictionary).forEach(targetName => {
+        if (!child.userData.gltfExtensions) {
+          child.userData.gltfExtensions = {};
+        }
+        
+        if (!child.userData.gltfExtensions.MOZ_hubs_components) {
+          child.userData.gltfExtensions.MOZ_hubs_components = {};
+        }
+
+        child.userData.gltfExtensions.MOZ_hubs_components[`morph-audio-feedback-${targetName}`] = {
+          name: targetName,
+          minValue: 0,
+          maxValue: 4
+        };
+      });
+    }
+  });
+}
+
+
 const defaultEditors = [
   // TODO This previously contained tryquilt.io. We should re-evaluate whether these types of editors are still desired,
   // and change the related code accordingly.
@@ -175,35 +203,38 @@ class AvatarEditor extends Component {
   uploadAvatar = async e => {
     e.preventDefault();
 
-    if (this.inputFiles.glb && this.inputFiles.glb instanceof File) {
-      const gltfLoader = new GLTFLoader();
-      const gltfUrl = URL.createObjectURL(this.inputFiles.glb);
+  if (this.inputFiles.glb && this.inputFiles.glb instanceof File) {
+    const gltfLoader = new GLTFLoader();
+    const gltfUrl = URL.createObjectURL(this.inputFiles.glb);
+    const gltf = await asyncGltfLoad(gltfLoader, gltfUrl);
+    URL.revokeObjectURL(gltfUrl);
 
-      // Load the GLB file
-      const gltf = await asyncGltfLoad(gltfLoader, gltfUrl);
-      URL.revokeObjectURL(gltfUrl);
+    // Add morph target detection and application
+    findAndApplyMorphTargets(gltf);
 
-      // Create a group and add the loaded GLB scene to it
-      const group = new Group();
-      group.name = 'Armature';
-      group.add(gltf.scene);
+    const group = new Group();
+    group.name = 'Armature';
+    group.add(gltf.scene);
 
-      // Load and add animations to the group
-      await loadAnimations(group, animations);
+    await loadAnimations(group, animations);
 
-      // Export the modified GLB file
-      const gltfExporter = new GLTFExporter();
-      const newGlb = await new Promise((resolve, reject) => {
-        gltfExporter.parse(
-          group,
-          glb => resolve(glb),
-          reject,
-          { binary: true, animations: group.animations, includeCustomExtensions: true }
-        );
-      });
+    const gltfExporter = new GLTFExporter();
+    const newGlb = await new Promise((resolve, reject) => {
+      gltfExporter.parse(
+        group,
+        glb => resolve(glb),
+        reject,
+        { 
+          binary: true, 
+          animations: group.animations,
+          includeCustomExtensions: true 
+        }
+      );
+    });
 
-      // Update the inputFiles with the modified GLB
-      this.inputFiles.glb = new File([newGlb], "updated_avatar.glb", { type: "model/gltf-binary" });
+    this.inputFiles.glb = new File([newGlb], "updated_avatar.glb", { 
+      type: "model/gltf-binary" 
+    });
 
       // Split the GLB into GLTF and bin files
       const gltfLoaderWithPlugin = new GLTFLoader().register(parser => new GLTFBinarySplitterPlugin(parser));
