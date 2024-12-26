@@ -1,28 +1,47 @@
 .footer {
-    background-color: #222;
+    background: rgba(0, 0, 0, 0.9); /* Dark transparent background */
     color: white;
     text-align: center;
-    padding: 20px 0;
-    height: 5vh;
+    padding: 40px 20px;
+    font-family: 'Arial', sans-serif;
+}
+
+.footer-content h2 {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.footer-content p {
+    font-size: 16px;
+    color: #bbb;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.social-media {
     display: flex;
     justify-content: center;
-    align-items: center;
+    gap: 15px;
 }
 
-.footer-content {
-    margin-bottom: 3px;
+.social-icon {
+    font-size: 24px;
+    color: white;
+    transition: transform 0.3s, color 0.3s;
 }
 
-.footer-bottom {
-    font-size: 14px;
+.social-icon:hover {
+    transform: scale(1.2);
+    color: #ffcc00;
+}
+.email-link {
+    color: #ffcc00; /* Gold color */
+    text-decoration: none;
+    font-weight: bold;
 }
 
-/* Responsive Design */
-@media (max-width: 600px) {
-    .footer {
-        padding: 10px 0;
-    }
-    .footer-content {
-        font-size: 14px;
-    }
+.email-link:hover {
+    text-decoration: underline;
+    color: #e6b800; /* Slightly darker gold for hover effect */
 }
