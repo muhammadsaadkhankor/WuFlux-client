@@ -1,21 +1,17 @@
+/* Gallery Card Label */
 .gallery-card-label {
     font-size: 15px;
     font-weight: 600;
-    margin-top: 12px; 
+    margin-top: 12px;
     color: #ffffff;
     background-color: rgba(0, 0, 0, 0.7);
-    padding: 10px; 
+    padding: 10px;
     border-radius: 5px;
+    text-align: center;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-    text-decoration: none;
 }
 
-.gallery-card-label a, .gallery-card-label a:hover, .gallery-card-label a:focus {
-    text-decoration: none;
-    color: inherit;
-    pointer-events: auto;
-}
-
+/* Gallery Container */
 .gallery-container {
     display: flex;
     flex-wrap: wrap;
@@ -24,43 +20,47 @@
     margin: 50px auto;
     max-width: 1200px;
     padding: 0 20px;
-    background-color: #000000;
 }
 
+/* Individual Gallery Cards */
 .gallery-card {
     background: #1c1c1e;
-    border-radius: 15px; 
-    overflow: hidden; 
+    border-radius: 15px;
+    overflow: hidden;
     margin-bottom: 24px;
     width: 320px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-    transition: none;
-    position: relative;
-    color: #ffffff;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
 }
 
+/* Hover Effect for Cards */
 .gallery-card:hover {
-    transform: none;
-    box-shadow: none;
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(30, 144, 255, 0.5);
 }
 
+/* Card Images */
 .gallery-card img {
     width: 100%;
     height: 220px;
     object-fit: cover;
     border-radius: 15px 15px 0 0;
-    transition: none;
+    transition: transform 0.3s ease;
 }
 
+/* Hover Effect for Images */
 .gallery-card:hover img {
-    transform: none;
+    transform: scale(1.1);
 }
 
+/* Card Inner Content */
 .gallery-card-inner {
     padding: 16px;
     text-align: center;
 }
 
+/* Responsive Design for Gallery Cards */
 @media (max-width: 768px) {
     .gallery-card {
         width: 45%;
@@ -73,12 +73,14 @@
     }
 }
 
+/* Intro Title Section */
 .introtitle {
     background-color: #000000;
     text-align: center;
     padding: 40px 0;
 }
 
+/* Gradient Styling for Intro Title */
 .introtitle_ {
     background: linear-gradient(to right, #7fffd4, #1e90ff, #9932cc);
     -webkit-background-clip: text;
@@ -90,6 +92,7 @@
     margin-bottom: 10px;
 }
 
+/* Below Title Image Styling */
 .below-title-image {
     margin-top: 20px;
     width: 100%;
@@ -100,6 +103,7 @@
     margin-right: auto;
 }
 
+/* Experience Message */
 .expmessage {
     font-size: 24px;
     font-style: italic;
@@ -107,7 +111,7 @@
     margin-bottom: 0;
 }
 
-
+/* Iframe Modal */
 .iframe-modal {
     position: fixed;
     top: 0;
@@ -118,11 +122,12 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000; /* Ensure modal is above other elements */
+    z-index: 1000;
 }
 
+/* Iframe Content */
 .iframe-content {
-    position: relative; /* Set position relative to contain the close button */
+    position: relative;
     background-color: #000000;
     padding: 20px;
     border-radius: 15px;
@@ -131,7 +136,182 @@
     max-height: 80vh;
     overflow-y: auto;
     color: #ffffff;
-    z-index: 1010; /* Ensure it's above the background */
+    z-index: 1010;
+    box-shadow: 0 8px 30px rgba(30, 144, 255, 0.5); /* Glowing border effect */
+}
+
+/* Close Button */
+.close-button {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 30px;
+    color: #ffffff;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.close-button:hover {
+    color: red;
+}
+
+/* Lecture Rooms List */
+.lecture-rooms-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px 0;
+}
+
+/* Individual Lecture Room Item */
+.lecture-room-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: #ffffff;
+    transition: transform 0.3s ease;
+}
+
+.lecture-room-item:hover {
+    transform: translateY(-5px);
+}
+
+/* Lecture Room Images */
+.lecture-room-item img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+/* Lecture Room Text */
+.lecture-room-item span {
+    text-align: center;
+    font-size: 14px;
+}
+
+/* Bordered Container Styling */
+.bordered-container {
+    border: 2px solid #1E90FF; /* Neon Blue Border */
+    border-radius: 15px;
+    padding: 20px;
+    margin: 40px auto;
+    max-width: 1200px;
+    background-color: rgba(0, 0, 0, 0.6); /* Semi-transparent black */
+    backdrop-filter: blur(10px); /* Glass-like blur effect */
+    box-shadow: 0 4px 20px rgba(30, 144, 255, 0.4); /* Subtle glow */
+}
+
+/* Main Content Area */
+.main-content {
+    display: flex;
+    flex-direction: row;
+    gap: 40px;
+    padding: 20px;
+}
+
+/* Left Column */
+.left-column {
+    flex: 1;
+    color: #ddd;
+    font-size: 18px;
+    line-height: 1.6;
+    text-align: justify;
+    padding: 20px;
+    background-color: rgba(0, 0, 0, 0.6);
+    box-shadow: 0 4px 10px rgba(30, 144, 255, 0.4);
+}
+
+.left-column h1 {
+    text-align: center;
+    color: #7fffd4;
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.left-column ul {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.left-column ul li {
+    margin-bottom: 10px;
+}
+
+.left-column ul li strong {
+    color: #7fffd4;
+}
+
+/* Right Column */
+.right-column {
+    flex: 1;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 20px;
+    justify-content: space-between;
+    align-items: flex-start;
+    overflow-x: auto;
+}
+
+/* Gallery Card */
+.gallery-card {
+    background: #1c1c1e;
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    width: 320px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+}
+
+.gallery-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(30, 144, 255, 0.5);
+}
+
+.gallery-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 15px 15px 0 0;
+    transition: transform 0.3s ease;
+}
+
+.gallery-card:hover img {
+    transform: scale(1.1);
+}
+
+/* Iframe Modal */
+.iframe-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.iframe-content {
+    position: relative;
+    background-color: #000000;
+    padding: 20px;
+    border-radius: 15px;
+    width: 80%;
+    max-width: 800px;
+    max-height: 80vh;
+    overflow-y: auto;
+    color: #ffffff;
+    z-index: 1010;
+    box-shadow: 0 8px 30px rgba(30, 144, 255, 0.5);
 }
 
 .close-button {
@@ -143,42 +323,8 @@
     background: none;
     border: none;
     cursor: pointer;
-    z-index: 1020; 
 }
 
 .close-button:hover {
-    color: red; 
+    color: red;
 }
-
-.lecture-rooms-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 20px;
-    padding: 20px 0;
-}
-  .lecture-room-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-decoration: none;
-    color: #ffffff;
-    transition: transform 0.3s ease;
-  }
-  
-  .lecture-room-item:hover {
-    transform: translateY(-5px);
-  }
-  
-  .lecture-room-item img {
-    width: 100%;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 10px;
-    margin-bottom: 10px;
-  }
-  
-  .lecture-room-item span {
-    text-align: center;
-    font-size: 14px;
-  }
-  

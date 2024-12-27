@@ -1,442 +1,17 @@
-// import React, { useEffect, useState } from 'react';
-// import 'bootstrap/dist/css/bootstrap.min.css';
-// import './style/Imagegallery.css';
-// import heroImage from '../../assets/images/devices_icon.png';
-// import elg5121Image from '../../assets/images/elg5121.jpg'; // Import the ELG5121 image
-// import { usePublicRooms } from '../home/usePublicRooms';
-// import { scaledThumbnailUrlFor } from '../../utils/media-url-utils';
-
-// const ImageGallery = () => {
-//   const { results: publicRooms, loading, error } = usePublicRooms();
-//   const [roomsData, setRoomsData] = useState([]);
-//   const [showIframe, setShowIframe] = useState(false);
-
-//   useEffect(() => {
-//     if (publicRooms && publicRooms.length > 0) {
-//       const formattedRooms = publicRooms
-//         .sort((a, b) => b.member_count - a.member_count)
-//         .map((room) => ({
-//           img: scaledThumbnailUrlFor(room.images?.preview?.url || heroImage),
-//           url: `/rooms/${room.id}`,
-//           title: room.name || "Untitled Room",
-//           memberCount: room.member_count,
-//           labels: room.labels || []
-//         }));
-
-//       setRoomsData(formattedRooms);
-//     }
-//   }, [publicRooms]);
-
-//   const handleELG5121Click = () => {
-//     setShowIframe(true);
-//   };
-
-//   const closeIframe = () => {
-//     setShowIframe(false);
-//   };
-
-//   if (loading) return <div>Loading...</div>;
-//   if (error) return <div>Error: {error.message}</div>;
-
-//   const lectureRooms = roomsData.filter(room => 
-//     room.title.toLowerCase().includes('lecture') || 
-//     room.labels.some(label => label.toLowerCase().includes('lecture'))
-//   );
-
-//   return (
-//     <div id="gallery" className="introtitle">
-//       <div className="gallery-header">
-//         <span className="expmessage">Experiences made for</span>
-//         <img src={heroImage} alt="Hero" className="below-title-image" />
-//         <h1 className="introtitle_">Explore and uncover the hidden worlds of space</h1>
-//       </div>
-//       <div className="gallery-container">
-//         {/* ELG5121 Card */}
-//         <div className="gallery-card" onClick={handleELG5121Click}>
-//           <div className="gallery-card-inner">
-//             <img src={elg5121Image} alt="ELG5121" className="card-image" />
-//             <div className="gallery-card-label">
-//               <h3>ELG5121</h3>
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* Regular room cards */}
-//         {roomsData.map((room) => (
-//           <div key={room.url} className="gallery-card" onClick={() => window.open(room.url, '_blank')}>
-//             <div className="gallery-card-inner">
-//               <img src={room.img} alt={room.title} className="card-image" />
-//               <div className="gallery-card-label">
-//                 <h3>{room.title}</h3>
-//                 {/* <p>Members: {room.memberCount}</p> */}
-//               </div>
-//             </div>
-//           </div>
-//         ))}
-//       </div>
-
-//       {/* Iframe Modal */}
-//       {showIframe && (
-//         <div className="iframe-modal">
-//           <div className="iframe-content">
-//             <button onClick={closeIframe} className="close-button">×</button>
-//             <h2>ELG5121 Lecture Rooms</h2>
-//             <div className="lecture-rooms-list">
-//               {lectureRooms.map((room) => (
-//                 <div
-//                   key={room.url}
-//                   className="lecture-room-item"
-//                   onClick={() => window.open(room.url, '_blank')}
-//                 >
-//                   <img src={room.img} alt={room.title} />
-//                   <span>{room.title}</span>
-//                 </div>
-//               ))}
-//             </div>
-//           </div>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default ImageGallery;
-
-// import React, { useEffect, useState } from 'react';
-// import 'bootstrap/dist/css/bootstrap.min.css';
-// import './style/Imagegallery.css';
-// import heroImage from '../../assets/images/devices_icon.png';
-// import elg5121Image from '../../assets/images/elg5121.jpg'; // Import the ELG5121 image
-// import { usePublicRooms } from '../home/usePublicRooms';
-// import { scaledThumbnailUrlFor } from '../../utils/media-url-utils';
-
-// const ImageGallery = () => {
-//   const { results: publicRooms, loading, error } = usePublicRooms();
-//   const [roomsData, setRoomsData] = useState([]);
-//   const [lectureRooms, setLectureRooms] = useState([]);
-//   const [showIframe, setShowIframe] = useState(false);
-
-//   useEffect(() => {
-//     if (publicRooms && publicRooms.length > 0) {
-//       const formattedRooms = publicRooms
-//         .sort((a, b) => b.member_count - a.member_count)
-//         .map((room) => ({
-//           img: scaledThumbnailUrlFor(room.images?.preview?.url || heroImage),
-//           url: `/rooms/${room.id}`,
-//           title: room.name || "Untitled Room",
-//           memberCount: room.member_count,
-//           labels: room.labels || []
-//         }));
-
-//       // Separate lecture rooms from the others
-//       const filteredLectureRooms = formattedRooms.filter(room => 
-//         room.title.toLowerCase().includes('lecture') || 
-//         room.labels.some(label => label.toLowerCase().includes('lecture'))
-//       );
-
-//       const nonLectureRooms = formattedRooms.filter(room => 
-//         !room.title.toLowerCase().includes('lecture') &&
-//         !room.labels.some(label => label.toLowerCase().includes('lecture'))
-//       );
-
-//       setRoomsData(nonLectureRooms);  // Non-lecture rooms for the main gallery
-//       setLectureRooms(filteredLectureRooms);  // Lecture rooms for the iframe
-//     }
-//   }, [publicRooms]);
-
-//   const handleELG5121Click = () => {
-//     setShowIframe(true);
-//   };
-
-//   const closeIframe = () => {
-//     setShowIframe(false);
-//   };
-
-//   if (loading) return <div>Loading...</div>;
-//   if (error) return <div>Error: {error.message}</div>;
-
-//   return (
-//     <div id="gallery" className="introtitle">
-//       <div className="gallery-header">
-//         <span className="expmessage">Experiences made for</span>
-//         <img src={heroImage} alt="Hero" className="below-title-image" />
-//         <h1 className="introtitle_">Explore and uncover the hidden worlds of space</h1>
-//       </div>
-//       <div className="gallery-container">
-//         {/* ELG5121 Card */}
-//         <div className="gallery-card" onClick={handleELG5121Click}>
-//           <div className="gallery-card-inner">
-//             <img src={elg5121Image} alt="ELG5121" className="card-image" />
-//             <div className="gallery-card-label">
-//               <h3>ELG5121</h3>
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* Non-lecture room cards */}
-//         {roomsData.map((room) => (
-//           <div key={room.url} className="gallery-card" onClick={() => window.open(room.url, '_blank')}>
-//             <div className="gallery-card-inner">
-//               <img src={room.img} alt={room.title} className="card-image" />
-//               <div className="gallery-card-label">
-//                 <h3>{room.title}</h3>
-//               </div>
-//             </div>
-//           </div>
-//         ))}
-//       </div>
-
-//       {/* Iframe Modal */}
-//       {showIframe && (
-//         <div className="iframe-modal">
-//           <div className="iframe-content">
-//             <button onClick={closeIframe} className="close-button">×</button>
-//             <h2>ELG5121 Lecture Rooms</h2>
-//             <div className="lecture-rooms-list">
-//               {lectureRooms.map((room) => (
-//                 <div
-//                   key={room.url}
-//                   className="lecture-room-item"
-//                   onClick={() => window.open(room.url, '_blank')}
-//                 >
-//                   <img src={room.img} alt={room.title} />
-//                   <span>{room.title}</span>
-//                 </div>
-//               ))}
-//             </div>
-//           </div>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default ImageGallery;
-
-// import React, { useEffect, useState } from 'react';
-// import 'bootstrap/dist/css/bootstrap.min.css';
-// import './style/Imagegallery.css';
-// import heroImage from '../../assets/images/devices_icon.png';
-// import elg5121Image from '../../assets/images/elg5121.jpg'; // Import the ELG5121 image
-// import { usePublicRooms } from '../home/usePublicRooms';
-// import { scaledThumbnailUrlFor } from '../../utils/media-url-utils';
-
-// const ImageGallery = () => {
-//   const { results: publicRooms, loading, error } = usePublicRooms();
-//   const [roomsData, setRoomsData] = useState([]);
-//   const [showIframe, setShowIframe] = useState(false);
-
-//   useEffect(() => {
-//     if (publicRooms && publicRooms.length > 0) {
-//       const formattedRooms = publicRooms
-//         .sort((a, b) => b.member_count - a.member_count)
-//         .map((room) => ({
-//           img: scaledThumbnailUrlFor(room.images?.preview?.url || heroImage),
-//           url: `/${room.id}/lecture-room`,  // Adjusting the room link format to match HomePage.js
-//           title: room.name || "Untitled Room",
-//           memberCount: room.member_count,
-//           labels: room.labels || []
-//         }));
-
-//       setRoomsData(formattedRooms);
-//     }
-//   }, [publicRooms]);
-
-//   const handleELG5121Click = () => {
-//     setShowIframe(true);
-//   };
-
-//   const closeIframe = () => {
-//     setShowIframe(false);
-//   };
-
-//   if (loading) return <div>Loading...</div>;
-//   if (error) return <div>Error: {error.message}</div>;
-
-//   return (
-//     <div id="gallery" className="introtitle">
-//       <div className="gallery-header">
-//         <span className="expmessage">Experiences made for</span>
-//         <img src={heroImage} alt="Hero" className="below-title-image" />
-//         <h1 className="introtitle_">Explore and uncover the hidden worlds of space</h1>
-//       </div>
-//       <div className="gallery-container">
-//         {/* ELG5121 Card */}
-//         <div className="gallery-card" onClick={handleELG5121Click}>
-//           <div className="gallery-card-inner">
-//             <img src={elg5121Image} alt="ELG5121" className="card-image" />
-//             <div className="gallery-card-label">
-//               <h3>ELG5121</h3>
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* Room gallery cards */}
-//         {roomsData.map((room) => (
-//           <div key={room.url} className="gallery-card" onClick={() => window.open(room.url, '_blank')}>
-//             <div className="gallery-card-inner">
-//               <img src={room.img} alt={room.title} className="card-image" />
-//               <div className="gallery-card-label">
-//                 <h3>{room.title}</h3>
-//               </div>
-//             </div>
-//           </div>
-//         ))}
-//       </div>
-
-//       {/* Iframe Modal for Lecture Rooms */}
-//       {showIframe && (
-//         <div className="iframe-modal">
-//           <div className="iframe-content">
-//             <button onClick={closeIframe} className="close-button">×</button>
-//             <h2>ELG5121 Lecture Rooms</h2>
-//             <div className="lecture-rooms-list">
-//               {roomsData
-//                 .filter(room => room.title.toLowerCase().includes('lecture'))
-//                 .map((room) => (
-//                   <div
-//                     key={room.url}
-//                     className="lecture-room-item"
-//                     onClick={() => window.open(room.url, '_blank')}
-//                   >
-//                     <img src={room.img} alt={room.title} />
-//                     <span>{room.title}</span>
-//                   </div>
-//                 ))}
-//             </div>
-//           </div>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default ImageGallery;
-
-// import React, { useEffect, useState } from 'react';
-// import 'bootstrap/dist/css/bootstrap.min.css';
-// import './style/Imagegallery.css';
-// import heroImage from '../../assets/images/devices_icon.png';
-// import elg5121Image from '../../assets/images/elg5121.jpg'; // Import the ELG5121 image
-// import { usePublicRooms } from '../home/usePublicRooms';
-// import { scaledThumbnailUrlFor } from '../../utils/media-url-utils';
-
-// const ImageGallery = () => {
-//   const { results: publicRooms, loading, error } = usePublicRooms();
-//   const [nonLectureRooms, setNonLectureRooms] = useState([]);  // For rooms not containing "lecture"
-//   const [lectureRooms, setLectureRooms] = useState([]);  // For rooms containing "lecture"
-//   const [showIframe, setShowIframe] = useState(false);
-
-//   useEffect(() => {
-//     if (publicRooms && publicRooms.length > 0) {
-//       const formattedRooms = publicRooms
-//         .sort((a, b) => b.member_count - a.member_count)
-//         .map((room) => ({
-//           img: scaledThumbnailUrlFor(room.images?.preview?.url || heroImage),
-//           url: `/${room.id}/lecture-room`,  // Adjusting the room link format to match HomePage.js
-//           title: room.name || "Untitled Room",
-//           memberCount: room.member_count,
-//           labels: room.labels || []
-//         }));
-
-//       // Filter lecture rooms
-//       const filteredLectureRooms = formattedRooms.filter(room => 
-//         room.title.toLowerCase().includes('lecture')
-//       );
-      
-//       // Filter non-lecture rooms
-//       const filteredNonLectureRooms = formattedRooms.filter(room => 
-//         !room.title.toLowerCase().includes('lecture')
-//       );
-
-//       setLectureRooms(filteredLectureRooms);  // Set lecture rooms in state for iframe
-//       setNonLectureRooms(filteredNonLectureRooms);  // Set non-lecture rooms in state for gallery
-//     }
-//   }, [publicRooms]);
-
-//   const handleELG5121Click = () => {
-//     setShowIframe(true);
-//   };
-
-//   const closeIframe = () => {
-//     setShowIframe(false);
-//   };
-
-//   if (loading) return <div>Loading...</div>;
-//   if (error) return <div>Error: {error.message}</div>;
-
-//   return (
-//     <div id="gallery" className="introtitle">
-//       <div className="gallery-header">
-//         <span className="expmessage">Experiences made for</span>
-//         <img src={heroImage} alt="Hero" className="below-title-image" />
-//         <h1 className="introtitle_">Explore and uncover the hidden worlds of space</h1>
-//       </div>
-//       <div className="gallery-container">
-//         {/* ELG5121 Card */}
-//         <div className="gallery-card" onClick={handleELG5121Click}>
-//           <div className="gallery-card-inner">
-//             <img src={elg5121Image} alt="ELG5121" className="card-image" />
-//             <div className="gallery-card-label">
-//               <h3>ELG5121</h3>
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* Non-lecture room gallery cards */}
-//         {nonLectureRooms.map((room) => (
-//           <div key={room.url} className="gallery-card" onClick={() => window.open(room.url, '_blank')}>
-//             <div className="gallery-card-inner">
-//               <img src={room.img} alt={room.title} className="card-image" />
-//               <div className="gallery-card-label">
-//                 <h3>{room.title}</h3>
-//               </div>
-//             </div>
-//           </div>
-//         ))}
-//       </div>
-
-//       {/* Iframe Modal for Lecture Rooms */}
-//       {showIframe && (
-//         <div className="iframe-modal">
-//           <div className="iframe-content">
-//             <button onClick={closeIframe} className="close-button">×</button>
-//             <h2>ELG5121 Lecture Rooms</h2>
-//             <div className="lecture-rooms-list">
-//               {lectureRooms.map((room) => (
-//                 <div
-//                   key={room.url}
-//                   className="lecture-room-item"
-//                   onClick={() => window.open(room.url, '_blank')}
-//                 >
-//                   <img src={room.img} alt={room.title} />
-//                   <span>{room.title}</span>
-//                 </div>
-//               ))}
-//             </div>
-//           </div>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default ImageGallery;
-
-
 import React, { useEffect, useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './style/Imagegallery.css';
 import heroImage from '../../assets/images/devices_icon.png';
-import elg5121Image from '../../assets/images/elg5121.jpg'; // Import the ELG5121 image
+import elg5121Image from '../../assets/images/elg5121.jpg';
 import { usePublicRooms } from '../home/usePublicRooms';
 import { scaledThumbnailUrlFor } from '../../utils/media-url-utils';
 
 const ImageGallery = () => {
   const { results: publicRooms, loading, error } = usePublicRooms();
-  const [nonLectureRooms, setNonLectureRooms] = useState([]);  // For rooms not containing "lecture"
-  const [lectureRooms, setLectureRooms] = useState([]);  // For rooms containing "lecture"
+  const [nonLectureRooms, setNonLectureRooms] = useState([]);
+  const [lectureRooms, setLectureRooms] = useState([]);
   const [showIframe, setShowIframe] = useState(false);
+  const [iframeContent, setIframeContent] = useState(null);
 
   useEffect(() => {
     if (publicRooms && publicRooms.length > 0) {
@@ -444,34 +19,59 @@ const ImageGallery = () => {
         .sort((a, b) => b.member_count - a.member_count)
         .map((room) => ({
           img: scaledThumbnailUrlFor(room.images?.preview?.url || heroImage),
-          // Dynamically use room.url if it exists, or fallback to room.id
-          url: room.url ? room.url : `/${room.id}`,  
+          url: room.url ? room.url : `/${room.id}`,
           title: room.name || "Untitled Room",
           memberCount: room.member_count,
           labels: room.labels || []
         }));
 
-      // Filter lecture rooms
-      const filteredLectureRooms = formattedRooms.filter(room => 
+      setLectureRooms(formattedRooms.filter(room => 
         room.title.toLowerCase().includes('lecture')
-      );
+      ));
       
-      // Filter non-lecture rooms
-      const filteredNonLectureRooms = formattedRooms.filter(room => 
+      setNonLectureRooms(formattedRooms.filter(room => 
         !room.title.toLowerCase().includes('lecture')
-      );
-
-      setLectureRooms(filteredLectureRooms);  // Set lecture rooms in state for iframe
-      setNonLectureRooms(filteredNonLectureRooms);  // Set non-lecture rooms in state for gallery
+      ));
     }
   }, [publicRooms]);
 
-  const handleELG5121Click = () => {
+  const handleCardClick = (room) => {
+    if (!room.url) return;
+    
+    setIframeContent(
+      <iframe
+        src={room.url}
+        title={room.title}
+        width="100%"
+        height="500px"
+        style={{ border: 'none' }}
+      ></iframe>
+    );
+    setShowIframe(true);
+  };
+
+  const handleLectureRoomsClick = () => {
+    setIframeContent(
+      <div className="lecture-rooms-list">
+        <h2>Lecture Rooms</h2>
+        {lectureRooms.map((room) => (
+          <div
+            key={room.url}
+            className="lecture-room-item"
+            onClick={() => window.open(room.url, '_blank')}
+          >
+            <img src={room.img} alt={room.title} />
+            <span>{room.title}</span>
+          </div>
+        ))}
+      </div>
+    );
     setShowIframe(true);
   };
 
   const closeIframe = () => {
     setShowIframe(false);
+    setIframeContent(null);
   };
 
   if (loading) return <div>Loading...</div>;
@@ -482,50 +82,82 @@ const ImageGallery = () => {
       <div className="gallery-header">
         <span className="expmessage">Experiences made for</span>
         <img src={heroImage} alt="Hero" className="below-title-image" />
-        <h1 className="introtitle_">Explore and uncover the hidden worlds of space</h1>
+        <h1 className="introtitle_">Welcome to ZapAura</h1>
       </div>
-      <div className="gallery-container">
-        {/* ELG5121 Card */}
-        <div className="gallery-card" onClick={handleELG5121Click}>
-          <div className="gallery-card-inner">
-            <img src={elg5121Image} alt="ELG5121" className="card-image" />
-            <div className="gallery-card-label">
-              <h3>ELG5121</h3>
-            </div>
+      
+      <div className="bordered-container">
+        <div className="main-content">
+          {/* Left Column */}
+          <div className="left-column">
+            <p>
+              At ZapAura, we empower learning and innovation through immersive virtual experiences. 
+              The name blends the dynamic energy of "Zap" with the illuminating essence of "Aura," 
+              symbolizing a vibrant and engaging atmosphere for education in the metaverse.
+            </p>
+            <p>
+              Our platform is designed to revolutionize the way we learn, connect, and grow. 
+              Explore a space where knowledge meets creativity, and technology amplifies the 
+              educational journey.
+            </p>
+            <ul>
+              <li>
+                <strong>Explore:</strong> Dive into interactive virtual environments that bring learning to life.
+              </li>
+              <li>
+                <strong>Connect:</strong> Collaborate with peers, educators, and experts from across the globe.
+              </li>
+              <li>
+                <strong>Create:</strong> Design your own learning experiences and contribute to a growing educational ecosystem.
+              </li>
+            </ul>
+            <p>
+              Whether you're a student, teacher, or lifelong learner, ZapAura is your gateway 
+              to a future where education transcends boundaries. Discover, innovate, and thrive 
+              in a space where curiosity leads the way.
+            </p>
           </div>
-        </div>
 
-        {/* Non-lecture room gallery cards */}
-        {nonLectureRooms.map((room) => (
-          <div key={room.url} className="gallery-card" onClick={() => window.open(room.url, '_blank')}>
-            <div className="gallery-card-inner">
-              <img src={room.img} alt={room.title} className="card-image" />
-              <div className="gallery-card-label">
-                <h3>{room.title}</h3>
+          {/* Right Column */}
+          <div className="right-column">
+            <div className="gallery-card" onClick={handleLectureRoomsClick}>
+              <div className="gallery-card-inner">
+                <img src={elg5121Image} alt="ELG5121" className="card-image" />
+                <div className="gallery-card-label">
+                  <h3>ELG5121</h3>
+                </div>
               </div>
             </div>
+
+            {nonLectureRooms.map((room) => (
+              <div 
+                key={room.url} 
+                className="gallery-card" 
+                onClick={() => handleCardClick(room)}
+              >
+                <div className="gallery-card-inner">
+                  <img src={room.img} alt={room.title} className="card-image" />
+                  <div className="gallery-card-label">
+                    <h3>{room.title}</h3>
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {lectureRooms.length > 0 && (
+              <button className="lecture-rooms-button" onClick={handleLectureRoomsClick}>
+                View Lecture Rooms
+              </button>
+            )}
           </div>
-        ))}
+        </div>
       </div>
 
-      {/* Iframe Modal for Lecture Rooms */}
+      {/* Iframe Modal */}
       {showIframe && (
         <div className="iframe-modal">
           <div className="iframe-content">
             <button onClick={closeIframe} className="close-button">×</button>
-            <h2>ELG5121 Lecture Rooms</h2>
-            <div className="lecture-rooms-list">
-              {lectureRooms.map((room) => (
-                <div
-                  key={room.url}
-                  className="lecture-room-item"
-                  onClick={() => window.open(room.url, '_blank')}
-                >
-                  <img src={room.img} alt={room.title} />
-                  <span>{room.title}</span>
-                </div>
-              ))}
-            </div>
+            {iframeContent}
           </div>
         </div>
       )}
