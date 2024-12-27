@@ -82,41 +82,42 @@ const ImageGallery = () => {
       <div className="gallery-header">
         <span className="expmessage">Experiences made for</span>
         <img src={heroImage} alt="Hero" className="below-title-image" />
-        <h1 className="introtitle_">Welcome to ZapAura</h1>
       </div>
       
       <div className="bordered-container">
+        
         <div className="main-content">
           {/* Left Column */}
           <div className="left-column">
-            <p>
-              At ZapAura, we empower learning and innovation through immersive virtual experiences. 
-              The name blends the dynamic energy of "Zap" with the illuminating essence of "Aura," 
-              symbolizing a vibrant and engaging atmosphere for education in the metaverse.
-            </p>
-            <p>
-              Our platform is designed to revolutionize the way we learn, connect, and grow. 
-              Explore a space where knowledge meets creativity, and technology amplifies the 
-              educational journey.
-            </p>
-            <ul>
-              <li>
-                <strong>Explore:</strong> Dive into interactive virtual environments that bring learning to life.
-              </li>
-              <li>
-                <strong>Connect:</strong> Collaborate with peers, educators, and experts from across the globe.
-              </li>
-              <li>
-                <strong>Create:</strong> Design your own learning experiences and contribute to a growing educational ecosystem.
-              </li>
-            </ul>
-            <p>
-              Whether you're a student, teacher, or lifelong learner, ZapAura is your gateway 
-              to a future where education transcends boundaries. Discover, innovate, and thrive 
-              in a space where curiosity leads the way.
-            </p>
-          </div>
-
+  <h1 id="About_title">Welcome to ZapAura</h1> {/* Heading moved to the left column */}
+  <p>
+    At ZapAura, we empower learning and innovation through immersive virtual experiences. 
+    The name blends the dynamic energy of "Zap" with the illuminating essence of "Aura," 
+    symbolizing a vibrant and engaging atmosphere for education in the metaverse.
+  </p>
+  <p>
+    Our platform is designed to revolutionize the way we learn, connect, and grow. 
+    Explore a space where knowledge meets creativity, and technology amplifies the 
+    educational journey.
+  </p>
+  <ul>
+    <li>
+      <strong>Explore:</strong> Dive into interactive virtual environments that bring learning to life.
+    </li>
+    <li>
+      <strong>Connect:</strong> Collaborate with peers, educators, and experts from across the globe.
+    </li>
+    <li>
+      <strong>Create:</strong> Design your own learning experiences and contribute to a growing educational ecosystem.
+    </li>
+  </ul>
+  <p>
+    Whether you're a student, teacher, or lifelong learner, ZapAura is your gateway 
+    to a future where education transcends boundaries. Discover, innovate, and thrive 
+    in a space where curiosity leads the way.
+  </p>
+</div>
+  
           {/* Right Column */}
           <div className="right-column">
             <div className="gallery-card" onClick={handleLectureRoomsClick}>
@@ -127,7 +128,7 @@ const ImageGallery = () => {
                 </div>
               </div>
             </div>
-
+  
             {nonLectureRooms.map((room) => (
               <div 
                 key={room.url} 
@@ -142,7 +143,7 @@ const ImageGallery = () => {
                 </div>
               </div>
             ))}
-
+  
             {lectureRooms.length > 0 && (
               <button className="lecture-rooms-button" onClick={handleLectureRoomsClick}>
                 View Lecture Rooms
@@ -151,7 +152,7 @@ const ImageGallery = () => {
           </div>
         </div>
       </div>
-
+  
       {/* Iframe Modal */}
       {showIframe && (
         <div className="iframe-modal">
