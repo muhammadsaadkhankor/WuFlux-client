@@ -3,9 +3,9 @@ import { debounce } from 'lodash';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import "./style/style.css"
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
-import { FaMicrophone, FaPaperPlane, FaVolumeUp, FaVolumeMute } from 'react-icons/fa';
+import { FaMicrophone, FaPaperPlane, FaVolumeUp, FaVolumeMute, FaCog } from 'react-icons/fa';
 import { getMessagesFromStorage, saveMessagesToStorage } from './chatstorage';
-import { getChatGPTResponse } from './chatgpt';
+import { sendToDtalk, sendAudioToDtalk } from "./dtalk-api"
 
 const ChatComponent = ({ onClose }) => {
     const [messages, setMessages] = useState(() => getMessagesFromStorage());
@@ -15,6 +15,11 @@ const ChatComponent = ({ onClose }) => {
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [voiceEnabled, setVoiceEnabled] = useState(true);
     const [error, setError] = useState(null);
+    const [avatarState, setAvatarState] = useState({
+        animation: 'Idle',
+        facialExpression: 'default'
+    });
+    const [showSettings, setShowSettings] = useState(false);
     const textareaRef = useRef(null);
     const messagesEndRef = useRef(null);
     const speechSynthesis = window.speechSynthesis;
@@ -46,6 +51,45 @@ const ChatComponent = ({ onClose }) => {
         saveMessagesToStorage(messages);
     }, [messages]);
 
+    const handleDtalkResponse = async (response) => {
+        if (response.messages?.[0]) {
+            const msg = response.messages[0];
+            const dtalkNPC = document.querySelector('#dtalk-npc');
+            
+            if (dtalkNPC && msg.audio && voiceEnabled) {
+                const audio = new Audio(`data:audio/mp3;base64,${msg.audio}`);
+                const facialComponent = dtalkNPC.components['dtalk-facial'];
+                
+                // Setup lip sync before audio plays
+                if (facialComponent && msg.lipsync) {
+                    console.log("Setting up lipsync:", msg.lipsync);
+                    // Set this up before playing audio
+                    facialComponent.handleLipsync(msg.lipsync, audio);
+                }
+    
+                audio.onended = () => {
+                    dtalkNPC.setAttribute('dtalk-hub-animation', {
+                        animation: 'Idle'
+                    });
+                    dtalkNPC.setAttribute('dtalk-facial', {
+                        facialExpression: 'default'
+                    });
+                    if (facialComponent) {
+                        facialComponent.resetLipSync();
+                    }
+                };
+    
+                try {
+                    await audio.play();
+                } catch (error) {
+                    console.error("Audio playback error:", error);
+                    if (facialComponent) {
+                        facialComponent.resetLipSync();
+                    }
+                }
+            }
+        }
+    };
     const speak = (text) => {
         if (voiceEnabled) {
             setIsSpeaking(true);
@@ -60,13 +104,14 @@ const ChatComponent = ({ onClose }) => {
             setIsLoading(true);
             setError(null);
             try {
-                console.log("Sending message to OpenAI API:", message);
-                const response = await getChatGPTResponse(message);
-                console.log("Received full response from OpenAI API:", response);
-                setMessages(prevMessages => [...prevMessages, { text: response, self: false }]);
-                speak(response);
+                const dtalkResponse = await sendToDtalk(message);
+                if (dtalkResponse.messages?.length > 0) {
+                    await handleDtalkResponse(dtalkResponse);
+                } else {
+                    throw new Error('No response from DTalk');
+                }
             } catch (error) {
-                console.error("Error getting OpenAI API response:", error);
+                console.error("Error getting response:", error);
                 setError(error.message);
                 speak("I'm sorry, but I encountered an error. Please try again later.");
             } finally {
@@ -93,11 +138,25 @@ const ChatComponent = ({ onClose }) => {
         }
     };
 
-    const handleMicrophoneToggle = () => {
+    const handleMicrophoneToggle = async () => {
         if (isListening) {
             SpeechRecognition.stopListening();
             setIsListening(false);
-            handleSendMessage(transcript);
+            
+            if (transcript) {
+                try {
+                    setIsLoading(true);
+                    const response = await sendAudioToDtalk(transcript);
+                    if (response.messages?.length > 0) {
+                        await handleDtalkResponse(response);
+                    }
+                } catch (error) {
+                    console.error("Error:", error);
+                    setError(error.message);
+                } finally {
+                    setIsLoading(false);
+                }
+            }
         } else {
             setNewMessage('');
             resetTranscript();
@@ -122,7 +181,16 @@ const ChatComponent = ({ onClose }) => {
         <div className="card chat-window">
             <div className="card-header">
                 AI TA
-                <button className="close-btn" onClick={onClose} aria-label="Close">&times;</button>
+                <div className="header-buttons">
+                    <button 
+                        className="settings-btn"
+                        onClick={() => setShowSettings(true)}
+                        aria-label="Settings"
+                    >
+                        <FaCog />
+                    </button>
+                    <button className="close-btn" onClick={onClose} aria-label="Close">&times;</button>
+                </div>
             </div>
             <div className="card-body">
                 <div className="messages">
@@ -190,6 +258,69 @@ const ChatComponent = ({ onClose }) => {
                     </div>
                 </div>
             </div>
+
+            {showSettings && (
+                <div className="settings-modal">
+                    <div className="settings-content">
+                        <h3>API Settings</h3>
+                        <form onSubmit={async (e) => {
+                            e.preventDefault();
+                            try {
+                                const formData = new FormData(e.target);
+                                await fetch('http://localhost:3000/settings', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    },
+                                    body: JSON.stringify({
+                                        elevenLabsApiKey: formData.get('elevenLabsKey'),
+                                        elevenLabsVoiceId: formData.get('voiceId'),
+                                        elevenLabsModelId: formData.get('modelId')
+                                    })
+                                });
+                                setShowSettings(false);
+                            } catch (error) {
+                                setError('Failed to update settings');
+                            }
+                        }}>
+                            <div className="form-group">
+                                <label>ElevenLabs API Key</label>
+                                <input
+                                    type="password"
+                                    name="elevenLabsKey"
+                                    className="form-control"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Voice ID</label>
+                                <input
+                                    type="text"
+                                    name="voiceId"
+                                    className="form-control"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Model ID</label>
+                                <input
+                                    type="text"
+                                    name="modelId"
+                                    className="form-control"
+                                    placeholder="eleven_multilingual_v1"
+                                />
+                            </div>
+                            <button type="submit" className="btn btn-primary">
+                                Save Settings
+                            </button>
+                        </form>
+                        <button 
+                            className="close-btn" 
+                            onClick={() => setShowSettings(false)}
+                        >
+                            &times;
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
