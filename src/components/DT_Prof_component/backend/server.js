@@ -112,12 +112,14 @@ ELEVEN_LABS_MODEL_ID=${newSettings.elevenLabsModelId || currentEnv.ELEVEN_LABS_M
 });
 
 // Text to Speech endpoint
+// Text to Speech endpoint
 app.post("/tts", async (req, res) => {
   try {
     const userMessage = req.body.message;
     const defaultMessages = await sendDefaultMessages({ userMessage });
     
     if (defaultMessages) {
+      console.log("Sending default messages:", defaultMessages.map(m => `${m.text} (${m.animation}, ${m.facialExpression})`));
       res.send({ messages: defaultMessages });
       return;
     }
@@ -143,7 +145,10 @@ app.post("/tts", async (req, res) => {
         lipsync: msg.lipsync
       }))
     };
-
+    
+    console.log("Sending response with animations:", 
+      formattedResponse.messages.map(m => `${m.animation} (${m.facialExpression})`));
+      
     res.send(formattedResponse);
     
   } catch (error) {
