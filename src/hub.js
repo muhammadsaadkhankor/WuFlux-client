@@ -141,7 +141,7 @@ import "./components/avatar-inspect-collider";
 import "./components/video-texture-target";
 import "./components/mirror";
 import "./components/avatar-animation";
-import "./components/DT_Prof_component/frontend_script/Dtalk-combined"
+import "./components/DT_Prof_component/frontend_script/Dtalk-combined";
 
 import React from "react";
 import { createRoot } from "react-dom/client";

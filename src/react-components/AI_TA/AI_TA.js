@@ -51,23 +51,60 @@ const ChatComponent = ({ onClose }) => {
         saveMessagesToStorage(messages);
     }, [messages]);
 
-    const handleDtalkResponse = async (response) => {
-        if (response.messages?.[0]) {
-            const msg = response.messages[0];
-            const dtalkNPC = document.querySelector('#dtalk-npc');
+   // In paste-2.txt (ChatComponent.jsx or AI_TA.js)
+   const handleDtalkResponse = async (response) => {
+    if (response.messages?.[0]) {
+        const msg = response.messages[0];
+        const dtalkNPC = document.querySelector('#dtalk-npc');
+        
+        if (dtalkNPC) {
+            // Check if components are initialized
+            if (!dtalkNPC.components['dtalk-hub-animation']) {
+                console.error("dtalk-hub-animation component not found!");
+                return;
+            }
             
-            if (dtalkNPC && msg.audio && voiceEnabled) {
+            if (!dtalkNPC.components['dtalk-facial']) {
+                console.error("dtalk-facial component not found!");
+                return;
+            }
+            
+            // Set animation and facial expression before playing audio
+            if (msg.animation) {
+                console.log("Setting animation to:", msg.animation);
+                const prevAnim = dtalkNPC.getAttribute('dtalk-hub-animation').animation;
+                dtalkNPC.setAttribute('dtalk-hub-animation', {
+                    animation: msg.animation
+                });
+                console.log(`Animation changed from ${prevAnim} to ${msg.animation}`);
+                
+                // Force an update call on the component
+                if (dtalkNPC.components['dtalk-hub-animation'].update) {
+                    dtalkNPC.components['dtalk-hub-animation'].update({animation: prevAnim});
+                }
+            }
+            
+            if (msg.facialExpression) {
+                console.log("Setting facial expression to:", msg.facialExpression);
+                dtalkNPC.setAttribute('dtalk-facial', {
+                    facialExpression: msg.facialExpression
+                });
+            }
+            
+            // Handle audio and lip sync
+            if (msg.audio && voiceEnabled) {
                 const audio = new Audio(`data:audio/mp3;base64,${msg.audio}`);
                 const facialComponent = dtalkNPC.components['dtalk-facial'];
                 
-                // Setup lip sync before audio plays
                 if (facialComponent && msg.lipsync) {
                     console.log("Setting up lipsync:", msg.lipsync);
-                    // Set this up before playing audio
                     facialComponent.handleLipsync(msg.lipsync, audio);
                 }
-    
+            
+                // Fix the event handler timing
                 audio.onended = () => {
+                    console.log("Audio playback ended, returning to idle");
+                    // Return to idle state when audio ACTUALLY ends
                     dtalkNPC.setAttribute('dtalk-hub-animation', {
                         animation: 'Idle'
                     });
@@ -78,8 +115,9 @@ const ChatComponent = ({ onClose }) => {
                         facialComponent.resetLipSync();
                     }
                 };
-    
+            
                 try {
+                    // Make sure we add event listeners BEFORE playing the audio
                     await audio.play();
                 } catch (error) {
                     console.error("Audio playback error:", error);
@@ -88,8 +126,13 @@ const ChatComponent = ({ onClose }) => {
                     }
                 }
             }
+        } else {
+            console.error("Dtalk NPC element not found in DOM");
         }
-    };
+    } else {
+        console.error("No messages in the response");
+    }
+};
     const speak = (text) => {
         if (voiceEnabled) {
             setIsSpeaking(true);

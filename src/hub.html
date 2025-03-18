@@ -75,15 +75,43 @@
             <!-- Note our fork of aframe doesn't actually do any preloading with a-assets. These a-asset-items are only used for their src attribute. -->
             <a-asset-item id="drawing-pen" src="./assets/models/DrawingPen.glb"></a-asset-item>
             <a-asset-item id="spawn-point" src="./assets/models/spawn-point.glb"></a-asset-item>
+      
+            <!-- ----------------------------------------------------------------------------------------------------------- -->
+      
 
-            <!-- In your assets section -->
+            <!-- DT Avatar -->
 
-            <a-asset-item id="dtalk-avatar-model" response-type="arraybuffer" src="./assets/models/avatar.glb">
-            </a-asset-item>
-            <a-asset-item id="dtalk-animations" response-type="arraybuffer" src="./assets/models/animations.glb">
-            </a-asset-item>
+            <a-asset-item id="dtalk-avatar-model" response-type="arraybuffer" src="./assets/models/dt_avatar/rpm_av.glb">   </a-asset-item>
+      
+            <!-- ----------------------------------------------------------------------------------------------------------- -->
+      
+            <!-- List of animations for DT in ZapAura -->
 
+            <a-asset-item id="dtalk-idle-anim" response-type="arraybuffer"
+            src="./assets/models/dt_animations/Idle.glb"></a-asset-item>
+           
+            <!-- <a-asset-item id="dtalk-talking_one-anim" response-type="arraybuffer"
+            src="./assets/models/dt_animations/TalkingOne.glb"></a-asset-item>
+        <a-asset-item id="dtalk-talking_two-anim" response-type="arraybuffer"
+            src="./assets/models/dt_animations/TalkingTwo.glb"></a-asset-item>
+        <a-asset-item id="dtalk-surprised-anim" response-type="arraybuffer"
+            src="./assets/models/dt_animations/Surprised.glb"></a-asset-item>
+        <a-asset-item id="dtalk-sad_idle-anim" response-type="arraybuffer"
+            src="./assets/models/dt_animations/SadIdle.glb"></a-asset-item>
+        <a-asset-item id="dtalk-happy_idle-anim" response-type="arraybuffer"
+            src="./assets/models/dt_animations/HappyIdle.glb"></a-asset-item>
+        <a-asset-item id="dtalk-defeated-anim" response-type="arraybuffer"
+            src="./assets/models/dt_animations/Defeated.glb"></a-asset-item>
+        <a-asset-item id="dtalk-angry-anim" response-type="arraybuffer"
+            src="./assets/models/dt_animations/Angry.glb"></a-asset-item>
+        <a-asset-item id="dtalk-dismissing_gesture-anim" response-type="arraybuffer"
+            src="./assets/models/dt_animations/dismissing_gesture.glb"></a-asset-item>
+        <a-asset-item id="dtalk-talking-anim" response-type="arraybuffer"
+            src="./assets/models/dt_animations/TalkingOne.glb"></a-asset-item> -->
 
+      <!-- ----------------------------------------------------------------------------------------------------------- -->
+
+        <!-- Other ZapAura section -->
             <template id="template-waypoint-avatar">
                 <a-entity waypoint></a-entity>
             </template>
@@ -896,28 +924,54 @@
         <a-entity id="dtalk-npc-root">
             <a-entity id="dtalk-npc" class="model" gltf-model-plus="src: #dtalk-avatar-model; inflate: true;"
                 dtalk-hub-animation="
-                    avatarSrc: #dtalk-avatar-model;
-                    animationSrc: #dtalk-animations;
-                    defaultAnimation: Idle;
-                    debug: true" dtalk-facial="
-                    enableBlink: true;
-                    blinkInterval: 5000;
-                    blinkDuration: 200;
-                    enableLipSync: true;
-                    debug: true;
-                    morphSpeed: 0.3" position="0 -0.5 2" rotation="-8 -90 4" scale="1 1 1" dtalk-facial="
-                    enableBlink: true;
-                    blinkInterval: 5000;
-                    blinkDuration: 200;
-                    enableLipSync: true;
-                    debug: true;
-                    morphSpeed: 0.3">
+                avatarSrc: #dtalk-avatar-model;
+                animationSrc: #dtalk-idle-anim;
+                defaultAnimation: Idle;
+                animation: Idle;
+                debug: true" dtalk-facial="
+                enableBlink: true;
+                blinkInterval: 5000;
+                blinkDuration: 200;
+                enableLipSync: true;
+                debug: true;
+                morphSpeed: 0.3" position="8 0.2 1.5" rotation="0 270 0" scale="1 1 1">
+            </a-entity>
+
+            <!-- Name Tag Box - Position adjusted upward -->
+            <a-entity id="nametag-box" position="0 3.5 0" billboard="onlyY: true;" layers="mask: 768; recursive: true;">
+                <a-entity
+                    slice9="width: 1; height: 0.2; left: 64; top: 64; right: 66; bottom: 66; opacity: 0.8; color: #717d7e; src: nametag;">
+                    <a-entity
+                        text="value: Digital Twin; side: double; textAlign: center; color: #17202a; fontSize: 0.1; anchorY: center"
+                        position="0 0.05 0.001"></a-entity>
+                </a-entity>
             </a-entity>
         </a-entity>
-    </a-scene>
 
+    </a-scene>
     <div id="ui-root"></div>
     <div id="preload-overlay"></div>
+    <script>
+        AFRAME.registerComponent('follow-avatar', {
+            schema: {
+                yOffset: { type: 'number', default: 1.5 } // Increased Y offset default value
+            },
+
+            tick: function () {
+                let avatar = document.getElementById('dtalk-npc');
+                let nametagBox = document.getElementById('nametag-box');
+
+                if (avatar && nametagBox) {
+                    let avatarPos = avatar.object3D.position;
+                    let yOffset = this.data.yOffset; // Get Y offset value
+                    nametagBox.object3D.position.set(avatarPos.x, avatarPos.y + yOffset + 1, avatarPos.z);
+                }
+            }
+        });
+
+        // Attach the component to the nametag box with a higher Y offset
+        document.getElementById('nametag-box').setAttribute('follow-avatar', 'yOffset: 1.0'); // Increased this value to raise the nametag
+    </script>
 </body>
 
 </html>
