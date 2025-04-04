@@ -16,20 +16,30 @@ import AvatarPreview from "./avatar-preview";
 import styles from "../assets/stylesheets/avatar-editor.scss";
 
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
+import { Group } from 'three';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter';
 
 import dropdownArrowUrl from "../assets/images/dropdown_arrow.png";
 import dropdownArrow2xUrl from "../assets/images/dropdown_arrow@2x.png";
 
-const delistAvatarInfoMessage = defineMessage({
-  id: "avatar-editor.delist-avatar-info",
-  defaultMessage:
-    "Other users already using this avatar will still be able to use it, but it will be removed from 'My Avatars' and search results."
-});
+const animations = {
+  Idle: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/Idle.glb',
+  Walking: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/Walk.glb',
+  WalkingBackwards: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/walkBack.glb',
+  LeftStrafeWalk: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/walkLeft.glb',
+  RightStrafeWalk: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/walkRight.glb',
+  Running: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/run.glb',
+  RunningBackward: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/runBack.glb',
+  LeftStrafe: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/runLeft.glb',
+  RightStrafe: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/runRight.glb',
+  Flying: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/fly.glb'
+};
+
 
 const AVATARS_API = "/api/v1/avatars";
 
 const defaultEditors = [
-  // TODO This previously contain tryquilt.io.  We should re-evaluate whether these types of editors are still desired,
+  // TODO This previously contained tryquilt.io. We should re-evaluate whether these types of editors are still desired,
   // and change the related code accordingly.
 ];
 const useAllowedEditors = true;
@@ -82,6 +92,23 @@ class GLTFBinarySplitterPlugin {
     result.files.gltf = this.gltf;
     result.files.bin = this.bin;
   }
+}
+
+// Helper function to load GLTF
+async function asyncGltfLoad(gltfLoader, path) {
+  return new Promise((resolve, reject) => {
+    gltfLoader.load(path, resolve, undefined, reject);
+  });
+}
+
+async function loadAnimations(group, animations) {
+  const gltfLoader = new GLTFLoader();
+  const loadPromises = Object.entries(animations).map(async ([name, url]) => {
+    const gltf = await asyncGltfLoad(gltfLoader, url);
+    gltf.animations[0].name = name;
+    group.animations.push(gltf.animations[0]);
+  });
+  await Promise.all(loadPromises);
 }
 
 class AvatarEditor extends Component {
@@ -138,7 +165,7 @@ class AvatarEditor extends Component {
     }
   };
 
-  createOrUpdateAvatar = avatar => {
+  createOrUpdateAvatar = async avatar => {
     return fetchReticulumAuthenticated(
       avatar.avatar_id ? `${AVATARS_API}/${avatar.avatar_id}` : AVATARS_API,
       avatar.avatar_id ? "PUT" : "POST",
@@ -150,25 +177,53 @@ class AvatarEditor extends Component {
     e.preventDefault();
 
     if (this.inputFiles.glb && this.inputFiles.glb instanceof File) {
-      const gltfLoader = new GLTFLoader().register(parser => new GLTFBinarySplitterPlugin(parser));
+      const gltfLoader = new GLTFLoader();
       const gltfUrl = URL.createObjectURL(this.inputFiles.glb);
-      const onProgress = console.log;
+
+      // Load the GLB file
+      const gltf = await asyncGltfLoad(gltfLoader, gltfUrl);
+      URL.revokeObjectURL(gltfUrl);
+
+      // Create a group and add the loaded GLB scene to it
+      const group = new Group();
+      group.name = 'Armature';
+      group.add(gltf.scene);
+
+      // Load and add animations to the group
+      await loadAnimations(group, animations);
+
+      // Export the modified GLB file
+      const gltfExporter = new GLTFExporter();
+      const newGlb = await new Promise((resolve, reject) => {
+        gltfExporter.parse(
+          group,
+          glb => resolve(glb),
+          reject,
+          { binary: true, animations: group.animations, includeCustomExtensions: true }
+        );
+      });
+
+      // Update the inputFiles with the modified GLB
+      this.inputFiles.glb = new File([newGlb], "updated_avatar.glb", { type: "model/gltf-binary" });
+
+      // Split the GLB into GLTF and bin files
+      const gltfLoaderWithPlugin = new GLTFLoader().register(parser => new GLTFBinarySplitterPlugin(parser));
+      const updatedGltfUrl = URL.createObjectURL(this.inputFiles.glb);
 
       await new Promise((resolve, reject) => {
-        // GLTFBinarySplitterPlugin saves gltf and bin in gltf.files
-        gltfLoader.load(
-          gltfUrl,
+        gltfLoaderWithPlugin.load(
+          updatedGltfUrl,
           result => {
             this.inputFiles.gltf = result.files.gltf;
             this.inputFiles.bin = result.files.bin;
             resolve(result);
           },
-          onProgress,
+          console.log,
           reject
         );
       });
 
-      URL.revokeObjectURL(gltfUrl);
+      URL.revokeObjectURL(updatedGltfUrl);
     }
 
     this.inputFiles.thumbnail = new File([await this.preview.snapshot()], "thumbnail.png", {
@@ -587,10 +642,7 @@ class AvatarEditor extends Component {
                       values={{
                         a: chunks => (
                           <a
-                            href={configs.link(
-                              "promotion",
-                              "https://github.com/Hubs-Foundation/hubs/blob/master/PROMOTION.md"
-                            )}
+                            href={configs.link("promotion", "https://github.com/mozilla/hubs/blob/master/PROMOTION.md")}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
@@ -614,10 +666,7 @@ class AvatarEditor extends Component {
                       values={{
                         a: chunks => (
                           <a
-                            href={configs.link(
-                              "remixing",
-                              "https://github.com/Hubs-Foundation/hubs/blob/master/REMIXING.md"
-                            )}
+                            href={configs.link("remixing", "https://github.com/mozilla/hubs/blob/master/REMIXING.md")}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
@@ -647,9 +696,9 @@ class AvatarEditor extends Component {
                   false,
                   false
                 )}
-                {/* {this.mapField("ao_map", "AO Map", "images/\*", true)} */}
-                {/* {this.mapField("metallic_map", "Metallic Map", "image/\*", true)} */}
-                {/* {this.mapField("roughness_map", "Roughness Map", "image/\*", true)} */}
+                {/* {this.mapField("ao_map", "AO Map", "images/*", true)} */}
+                {/* {this.mapField("metallic_map", "Metallic Map", "image/*", true)} */}
+                {/* {this.mapField("roughness_map", "Roughness Map", "image/*", true)} */}
               </div>
               <AvatarPreview
                 className="preview"
@@ -688,7 +737,7 @@ class AvatarEditor extends Component {
                         <a
                           target="_blank"
                           rel="noopener noreferrer"
-                          href="https://github.com/Hubs-Foundation/hubs-avatar-pipelines"
+                          href="https://github.com/MozillaReality/hubs-avatar-pipelines"
                         >
                           {chunks}
                         </a>

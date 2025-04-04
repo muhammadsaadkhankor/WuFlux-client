@@ -62,31 +62,23 @@ AFRAME.registerComponent("avatar-animation-change", {
   handleMobileAnimation() {
     this.el.object3D.getWorldPosition(this.currentPosition);
     this.movementVector.subVectors(this.currentPosition, this.lastPosition);
-  
+    
     const movementMagnitude = this.movementVector.length();
     const isMoving = movementMagnitude > 0.0005;
-  
-    // Adjust these thresholds to control sensitivity on mobile devices
-    const walkThreshold = 0.004; // Increase this to make walking more distinct
-    const runThreshold = 0.012;  // Increase this to make running require more movement
-  
-    let isRunning = false;
-    let isWalking = false;
-  
-    if (movementMagnitude > runThreshold) {
-      isRunning = true;
-    } else if (movementMagnitude > walkThreshold) {
-      isWalking = true;
-    }
-  
+    const walkThreshold = 0.004;
+    const runThreshold = 0.012;
+    
+    let isRunning = movementMagnitude > runThreshold;
+    let isWalking = movementMagnitude > walkThreshold;
+    
     if (isMoving) {
       const cameraDirection = new THREE.Vector3();
       this.el.sceneEl.camera.getWorldDirection(cameraDirection);
-  
+      
       const angle = this.movementVector.angleTo(cameraDirection);
       const cross = new THREE.Vector3().crossVectors(cameraDirection, this.movementVector);
       const isLeft = cross.y > 0;
-  
+      
       if (angle < Math.PI / 8) {
         this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING : ANIMATIONS.WALKING);
       } else if (angle > 7 * Math.PI / 8) {
@@ -99,7 +91,7 @@ AFRAME.registerComponent("avatar-animation-change", {
     } else {
       this.setCurrentAnimation(ANIMATIONS.IDLE);
     }
-  
+    
     this.lastPosition.copy(this.currentPosition);
   },
 
@@ -113,15 +105,14 @@ AFRAME.registerComponent("avatar-animation-change", {
 
 AFRAME.registerComponent("avatar-animation-play", {
   animations: null,
-  clock: null,
   mixer: null,
-  currentAnimationName: null,
-
+  currentClip: null,
+  
   init() {
     this.animations = this.findAnimations();
     this.avatarRoot = this.findAvatarRoot();
     this.mixer = new THREE.AnimationMixer(this.avatarRoot);
-    this.networkedAvatar = this.findNetworkAvatarEl(this.el);
+    this.networkedAvatar = this.findNetworkAvatarEl();
   },
 
   remove() {
@@ -137,62 +128,53 @@ AFRAME.registerComponent("avatar-animation-play", {
     let currentObject = this.el;
     while (!(currentObject.components && currentObject.components["networked-avatar"])) {
       currentObject = currentObject.parentEl;
-      if (!currentObject) {
-        return null;
-      }
+      if (!currentObject) return null;
     }
     return currentObject;
   },
 
   findAvatarRoot() {
     let currentObject = this.el.object3D;
-    while (currentObject.name !== "AvatarRoot") {
+    while (currentObject && currentObject.name !== "AvatarRoot") {
       currentObject = currentObject.parent;
-      if (!currentObject) {
-        return null;
-      }
     }
     return currentObject;
   },
 
   findAnimations() {
     let currentObject = this.el.object3D;
-    while (currentObject.animations.length === 0) {
+    while (currentObject && currentObject.animations.length === 0) {
       currentObject = currentObject.parent;
-      if (!currentObject) {
-        return [];
-      }
     }
-    return currentObject.animations;
+    return currentObject ? currentObject.animations : [];
   },
 
   playAnimation(animationName) {
-    if (this.currentClip) {
-      const previousAction = this.mixer.clipAction(this.currentClip);
-      previousAction.fadeOut(0.1); // Smooth fade-out of previous animation
+    if (!this.animations || this.animations.length === 0) return;
+    
+    const newClip = AnimationClip.findByName(this.animations, animationName);
+    if (!newClip || this.currentClip === newClip) return;
+    
+    const previousAction = this.mixer.clipAction(this.currentClip);
+    const newAction = this.mixer.clipAction(newClip);
+    
+    if (previousAction) {
+      previousAction.crossFadeTo(newAction, 0.2, false);
     }
-  
-    this.currentClip = AnimationClip.findByName(this.animations, animationName);
-  
-    if (this.currentClip) {
-      const action = this.mixer.clipAction(this.currentClip);
-      action.reset(); // Reset to the beginning of the animation
-      action.fadeIn(0.1); // Smooth fade-in of new animation
-      action.clampWhenFinished = true;
-      action.timeScale = animationName.includes("RUNNING") ? 1.5 : 1;
-      action.setLoop(THREE.LoopRepeat);
-      action.play();
-    }
+    
+    newAction.reset().setEffectiveWeight(1).setLoop(THREE.LoopRepeat);
+    newAction.timeScale = animationName.includes("RUNNING") ? 1.5 : 1;
+    newAction.play();
+    
+    this.currentClip = newClip;
   },
 
   tick(t, dt) {
-    this.mixer && this.mixer.update(dt / 1000);
-
+    if (this.mixer) this.mixer.update(dt / 1000);
+    
     const attrs = this.networkedAvatar.getAttribute("networked-avatar");
-
-    if (this.currentAnimationName !== attrs.avatar_pose) {
+    if (this.currentClip !== attrs.avatar_pose) {
       this.playAnimation(attrs.avatar_pose);
-      this.currentAnimationName = attrs.avatar_pose;
     }
   }
 });
