@@ -23,16 +23,16 @@ import dropdownArrowUrl from "../assets/images/dropdown_arrow.png";
 import dropdownArrow2xUrl from "../assets/images/dropdown_arrow@2x.png";
 
 const animations = {
-  Idle: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/Idle.glb',
-  Walking: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/Walk.glb',
-  WalkingBackwards: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/walkBack.glb',
-  LeftStrafeWalk: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/walkLeft.glb',
-  RightStrafeWalk: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/walkRight.glb',
-  Running: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/run.glb',
-  RunningBackward: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/runBack.glb',
-  LeftStrafe: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/runLeft.glb',
-  RightStrafe: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/runRight.glb',
-  Flying: 'https://raw.githubusercontent.com/muhammadsaadkhankor/glb_animations/main/fly.glb'
+  Idle: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/idle.glb',
+  Walking: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/walk.glb',
+  WalkingBackwards: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/walkBack.glb',
+  LeftStrafeWalk: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/walkLeft.glb',
+  RightStrafeWalk: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/walkRight.glb',
+  Running: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/run.glb',
+  RunningBackward: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/runBack.glb',
+  LeftStrafe: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/runLeft.glb',
+  RightStrafe: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/runRight.glb',
+  Flying: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/fly.glb'
 };
 
 
