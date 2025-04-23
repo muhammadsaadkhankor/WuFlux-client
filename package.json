@@ -13,11 +13,11 @@
     "url": "https://github.com/mozilla/hubs/issues"
   },
   "scripts": {
-  "install:all": "npm install && cd nested-repo && yarn install",
     "info": "npm-scripts-info",
+    "postinstall": "cd src/components/DT_Prof_component/backend && yarn install",
     "start": "webpack serve --mode=development --env loadAppConfig=1",
     "dev": "webpack serve --mode=development --env remoteDev=1 --progress --port 1992",
-    "local": "webpack serve --mode=development --env localDev=1",
+    "local": "concurrently \"webpack serve --mode=development --env localDev=1\" \"cd src/components/DT_Prof_component/backend && yarn run dev\"",
     "check": "tsc",
     "build": "npm run check && rimraf ./dist && webpack --mode=production",
     "bundle-analyzer": "webpack serve --mode=production --env dev=1 --env bundleAnalyzer=1",
@@ -185,6 +185,7 @@
     "ava": "^4.3.1",
     "babel-loader": "^8.2.5",
     "babel-plugin-react-intl": "^8.2.21",
+    "concurrently": "^9.1.2",
     "copy-webpack-plugin": "^11.0.0",
     "cors": "^2.8.5",
     "css-loader": "^6.7.1",
