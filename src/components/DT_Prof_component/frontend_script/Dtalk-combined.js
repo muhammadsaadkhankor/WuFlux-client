@@ -3066,8 +3066,8 @@ AFRAME.registerComponent("dtalk-skeleton-debug", {
         "TalkingOne": ["TalkingOne", "talking_one", "talking1", "talk_1", "talk1", "speak", "speaking"],
         "TalkingTwo": ["TalkingTwo", "talking_two", "talking2", "talk_2", "talk2", "chat"], 
         "TalkingThree": ["TalkingThree", "talking_three", "talking3", "talk_3", "talk3", "conversation"],
-        "SadIdle": ["SadIdle", "sad_idle", "sad", "sad1", "unhappy"],
-        "HappyIdle": ["HappyIdle", "happy_idle", "happy", "happy1", "joyful", "cheerful"],
+        "SadIdle": ["SadIdle", "sad_idle","sadIdle","sad", "sad1", "unhappy"],
+        "HappyIdle": ["HappyIdle", "happy_idle", "happyIdle","Happyidle","happy", "happy1", "joyful", "cheerful"],
         "Defeated": ["Defeated", "defeated", "lose", "lost", "failure", "disappointed"],
         "Angry": ["Angry", "angry", "mad", "upset", "furious", "annoyed"],
         "Surprised": ["Surprised", "surprised", "shock", "shocked", "amazed", "astonished"],
@@ -3111,57 +3111,55 @@ AFRAME.registerComponent("dtalk-skeleton-debug", {
     },
     
     loadAnimations() {
-      // Store original animation source for later reference
-      this.originalAnimSrc = this.data.animationSrc;
-      const animSrc = this.data.animationSrc;
+      // Store original animation sources for later reference
+      const animSources = this.data.animationSrc.split(',').map(src => src.trim());
       
       if (this.data.debug) {
-        console.log(`[dtalk-hub-animation] Loading animations from source: ${animSrc}`);
+          console.log(`[dtalk-hub-animation] Loading animations from sources:`, animSources);
       }
       
-      // Check if the animSrc element already exists and has animations
-      const animElement = document.querySelector(animSrc);
-      if (animElement && animElement.object3D && animElement.object3D.animations) {
-        this.animations = animElement.object3D.animations;
-        this.animationsLoaded = true;
-        
-        if (this.data.debug) {
-          console.log(`[dtalk-hub-animation] Loaded ${this.animations.length} animations directly:`, 
-            this.animations.map(a => a.name).join(", "));
-        }
-        return;
-      }
-      
-      // Create a new entity to load animations
-      this.animationsEntity = document.createElement('a-entity');
-      this.animationsEntity.setAttribute('gltf-model-plus', {
-        src: animSrc,
-        inflate: true
-      });
-      this.animationsEntity.setAttribute('visible', false);
-      this.animationsEntity.addEventListener('model-loaded', (event) => {
-        if (event.detail && event.detail.model && event.detail.model.animations) {
-          this.animations = event.detail.model.animations;
+      // Load each animation source
+      Promise.all(animSources.map(animSrc => {
+          return new Promise((resolve) => {
+              const animElement = document.querySelector(animSrc);
+              if (animElement && animElement.object3D && animElement.object3D.animations) {
+                  resolve(animElement.object3D.animations);
+              } else {
+                  // Create entity to load animation
+                  const entity = document.createElement('a-entity');
+                  entity.setAttribute('gltf-model-plus', {
+                      src: animSrc,
+                      inflate: true
+                  });
+                  entity.setAttribute('visible', false);
+                  
+                  entity.addEventListener('model-loaded', (event) => {
+                      if (event.detail && event.detail.model && event.detail.model.animations) {
+                          resolve(event.detail.model.animations);
+                      } else {
+                          resolve([]);
+                      }
+                  });
+                  
+                  this.el.sceneEl.appendChild(entity);
+              }
+          });
+      })).then(animationArrays => {
+          // Combine all animations
+          this.animations = [].concat(...animationArrays);
           
           if (this.data.debug) {
-            console.log(`[dtalk-hub-animation] Loaded ${this.animations.length} animations:`, 
-              this.animations.map(a => a.name).join(", "));
+              console.log(`[dtalk-hub-animation] Loaded ${this.animations.length} animations:`, 
+                  this.animations.map(a => a.name).join(", "));
           }
           
           this.animationsLoaded = true;
           
-          // Try to setup animation if model is already loaded
           if (this.modelLoaded) {
-            this.setupAnimation();
+              this.setupAnimation();
           }
-        } else {
-          console.warn("[dtalk-hub-animation] No animations found in model");
-        }
       });
-      
-      // Add to scene temporarily
-      this.el.sceneEl.appendChild(this.animationsEntity);
-    },
+  },
 
     switchAnimationSource(newSrc) {
       if (this.data.animationSrc === newSrc) return; // Already using this source
@@ -4130,6 +4128,147 @@ blink() {
     }, this.data.blinkDuration);
 },
 
+updateVisemeForTime(currentTime, mouthCues) {
+  if (!mouthCues || !mouthCues.length) return;
+  
+  // Find the viseme active at this time
+  let currentViseme = null;
+  let currentIntensity = 0;
+  let exactMatch = false;
+  
+  for (let i = 0; i < mouthCues.length; i++) {
+      const cue = mouthCues[i];
+      const start = parseFloat(cue.start);
+      const end = parseFloat(cue.end);
+      
+      // Check if current time is within this cue
+      if (currentTime >= start && currentTime <= end) {
+          // Calculate intensity (maximum at middle of viseme)
+          const duration = end - start;
+          const position = (currentTime - start) / duration;
+          
+          // Use bell curve for smoother transitions
+          const intensity = Math.sin(position * Math.PI); 
+          
+          currentViseme = cue.value;
+          currentIntensity = intensity;
+          exactMatch = true;
+          break;
+      }
+  }
+  
+  // If no exact match but we're close to the next viseme, prepare for it
+  if (!exactMatch && mouthCues.length > 0) {
+      // Find the closest upcoming viseme
+      let nextVisemeIndex = -1;
+      let minDiff = Infinity;
+      
+      for (let i = 0; i < mouthCues.length; i++) {
+          const start = parseFloat(mouthCues[i].start);
+          const diff = start - currentTime;
+          
+          if (diff > 0 && diff < minDiff) {
+              minDiff = diff;
+              nextVisemeIndex = i;
+          }
+      }
+      
+      // If we're about to transition to a new viseme, prepare by slightly opening the mouth
+      if (nextVisemeIndex >= 0 && minDiff < 0.1) {
+          currentViseme = 'X';  // Default closed mouth
+          currentIntensity = 0.1 * (1 - (minDiff / 0.1)); // Gradual transition
+      }
+  }
+  
+  // Apply the viseme if found
+  if (currentViseme) {
+      this.applyHubsViseme(currentViseme, currentIntensity);
+  } else {
+      // Reset to neutral if no viseme active
+      this.resetViseme();
+  }
+},
+
+
+applyHubsViseme(visemeKey, intensity) {
+  // Map viseme keys to common morph target patterns with Mozilla Hubs specific patterns
+  const visemeMap = {
+      'A': ['viseme_PP', 'viseme_A', 'PP', 'mouthPress', 'jawOpen0', 'Viseme.PP', 'Phoneme.PP', 'mouth_PP'],
+      'B': ['viseme_kk', 'viseme_B', 'kk', 'mouthK', 'Viseme.kk', 'Phoneme.kk', 'mouth_K'],
+      'C': ['viseme_I', 'viseme_C', 'I', 'mouthI', 'jawOpen50', 'Viseme.I', 'Phoneme.I', 'mouth_I'],
+      'D': ['viseme_aa', 'viseme_D', 'aa', 'mouthA', 'jawOpen25', 'Viseme.aa', 'Phoneme.aa', 'mouth_AA'],
+      'E': ['viseme_E', 'E', 'mouthE', 'jawOpen75', 'Viseme.E', 'Phoneme.E', 'mouth_E', 'Mouth_Open', 'JawOpen.35'],
+      'F': ['viseme_U', 'viseme_F', 'U', 'mouthU', 'jawOpen100', 'Viseme.U', 'Phoneme.U', 'mouth_U', 'JawOpen.50'],
+      'G': ['viseme_FF', 'viseme_G', 'FF', 'mouthF', 'Viseme.FF', 'Phoneme.FF', 'mouth_F', 'JawOpen.10'],
+      'H': ['viseme_TH', 'viseme_H', 'TH', 'mouthTH', 'Viseme.TH', 'Phoneme.TH', 'mouth_TH', 'JawOpen.25'],
+      'X': ['viseme_sil', 'viseme_X', 'sil', 'mouthClose', 'mouthRest', 'Viseme.sil', 'Phoneme.sil', 'mouth_close']
+  };
+  
+  // Add key Mozilla Hubs morph targets that may have different names
+  const jawOpenTargets = [
+      'mouthOpen', 'JawOpen', 'jawOpen', 'MouthOpen', 'Mouth_Open', 'mouth_open',
+      'JawOpen.25', 'JawOpen.50', 'JawOpen.75', 'JawOpen.100',
+      'FacialExpression_Mouth_Open'
+  ];
+  
+  // Get potential targets for this viseme
+  const targets = visemeMap[visemeKey] || [`viseme_${visemeKey}`, visemeKey];
+  
+  // Track if we found and applied a target
+  let applied = false;
+  
+  // Try specific viseme targets first
+  for (const target of targets) {
+      Object.values(this.morphTargets).forEach(({dictionary, influences}) => {
+          const index = dictionary[target];
+          if (typeof index !== 'undefined') {
+              influences[index] = THREE.MathUtils.lerp(influences[index], intensity, 0.3);
+              applied = true;
+          }
+      });
+      
+      // If we found a match, no need to try more targets
+      if (applied) break;
+  }
+  
+  // Apply jaw opening based on viseme intensity
+  // This is the key part for Mozilla Hubs avatars
+  let jawOpenValue = 0;
+  
+  // Map visemes to appropriate jaw opening amounts
+  switch(visemeKey) {
+      case 'A': jawOpenValue = intensity * 0.2; break;  // Slight opening
+      case 'B': jawOpenValue = intensity * 0.3; break;
+      case 'C': jawOpenValue = intensity * 0.5; break;  // Medium opening
+      case 'D': jawOpenValue = intensity * 0.4; break;
+      case 'E': jawOpenValue = intensity * 0.7; break;  // Wide opening
+      case 'F': jawOpenValue = intensity * 0.6; break;
+      case 'G': jawOpenValue = intensity * 0.3; break;
+      case 'H': jawOpenValue = intensity * 0.4; break;
+      case 'X': jawOpenValue = 0; break;               // Closed
+      default:  jawOpenValue = intensity * 0.1;
+  }
+  
+  // Apply to all possible jaw/mouth open targets
+  for (const target of jawOpenTargets) {
+      Object.values(this.morphTargets).forEach(({dictionary, influences}) => {
+          const index = dictionary[target];
+          if (typeof index !== 'undefined') {
+              influences[index] = THREE.MathUtils.lerp(influences[index], jawOpenValue, 0.3);
+              applied = true;
+          }
+      });
+  }
+  
+  // Log only once per viseme application with audio time if available
+  if (this.currentAudio) {
+      console.log(`Applying viseme ${visemeKey} at time ${this.currentAudio.currentTime.toFixed(3)}, intensity: ${intensity.toFixed(2)}`);
+  } else {
+      console.log(`Viseme: ${visemeKey} at ${(Date.now() % 10000) / 1000}s (${intensity.toFixed(2)})`);
+  }
+  
+  return applied;
+},
 setMorphTarget(targetName, value, speed = this.data.morphSpeed) {
     if (!this.morphTargets || Object.keys(this.morphTargets).length === 0) return;
     
@@ -4236,66 +4375,47 @@ setViseme(visemeKey, intensity = 1.0) {
 },
 
 handleLipsync(lipsyncData, audio) {
-    if (!this.data.enableLipSync || !lipsyncData || !lipsyncData.mouthCues) {
-        console.warn("Invalid lipsync data or lip sync disabled");
-        return;
-    }
-
-    // Pre-process lipsync data to ensure continuous coverage
-    this.lipsyncQueue = [];
-    let lastEnd = 0;
-
-    lipsyncData.mouthCues.forEach((cue, index) => {
-        const start = parseFloat(cue.start);
-        const end = parseFloat(cue.end);
-
-        // Fill any gaps with neutral viseme
-        if (start > lastEnd + 0.02) {
-            this.lipsyncQueue.push({
-                start: lastEnd,
-                end: start,
-                value: 'sil',
-                duration: start - lastEnd
-            });
-        }
-
-        this.lipsyncQueue.push({
-            start,
-            end,
-            value: cue.value,
-            duration: end - start
-        });
-
-        lastEnd = end;
-    });
-
-    // Make sure we cover the entire audio duration
-    if (audio && audio.duration && lastEnd < audio.duration) {
-        this.lipsyncQueue.push({
-            start: lastEnd,
-            end: audio.duration,
-            value: 'sil',
-            duration: audio.duration - lastEnd
-        });
-    }
-
-    this.currentAudio = audio;
-    this.lastVisemeTime = 0;
-
-    if (this.data.debug) {
-        console.log("Processed lipsync data:", {
-            totalCues: this.lipsyncQueue.length,
-            audioDuration: audio ? audio.duration : 'unknown',
-            coverage: this.lipsyncQueue.reduce((acc, cue) => acc + cue.duration, 0)
-        });
-    }
-    
-    // Make sure we're using the right expression during speech
-    if (this.data.facialExpression) {
-        this.setExpression(this.data.facialExpression);
-    }
+  if (!this.data.enableLipSync) {
+      console.warn("Lip sync is disabled");
+      return;
+  }
+  
+  // Debug info
+  console.log("Starting lip sync with data:", lipsyncData);
+  
+  // Reset any previous lipsync state
+  this.resetLipSync();
+  
+  // Store the audio for time tracking
+  this.currentAudio = audio;
+  
+  // Process mouth cues
+  if (lipsyncData.mouthCues && lipsyncData.mouthCues.length > 0) {
+      // Sort cues by time
+      this.lipsyncQueue = [...lipsyncData.mouthCues].sort((a, b) => a.start - b.start);
+      
+      // Add direct timeupdate handler for more precise control
+      if (audio) {
+          // Remove existing handler if present
+          if (this._timeUpdateHandler) {
+              this.currentAudio.removeEventListener('timeupdate', this._timeUpdateHandler);
+          }
+          
+          // Create new handler
+          this._timeUpdateHandler = () => {
+              const currentTime = audio.currentTime;
+              this.updateVisemeForTime(currentTime, this.lipsyncQueue);
+          };
+          
+          // Add the handler
+          audio.addEventListener('timeupdate', this._timeUpdateHandler);
+      }
+      
+      console.log("Lipsync initialized with", this.lipsyncQueue.length, "mouth cues");
+  } else {
+      console.warn("No mouth cues found in lipsync data");
+  }
 },
-
 setBlinkState(isBlinking) {
     this.blinkState = isBlinking;
     
