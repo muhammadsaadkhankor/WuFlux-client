@@ -938,7 +938,7 @@
             <a-entity id="dtalk-npc" class="model" gltf-model-plus="src: #dtalk-avatar-model; inflate: true;"
                 dtalk-hub-animation="
                 avatarSrc: #dtalk-avatar-model;
-                animationSrc: #dtalk-idle-anim;
+                animationSrc: #dtalk-idle-anim, #dtalk-sad_idle-anim, #dtalk-happy_idle-anim;
                 defaultAnimation: Idle;
                 animation: Idle;
                 debug: true" dtalk-facial="
@@ -947,7 +947,8 @@
                 blinkDuration: 200;
                 enableLipSync: true;
                 debug: true;
-                morphSpeed: 0.3" position="0 0.2 10" rotation="0 270 0" scale="1 1 1">
+                morphSpeed: 0.3;
+                visemeIntensity: 0.8" position="-8.50 0.50 -4" rotation="0 270 0" scale="1 1 1">
             </a-entity>
 
             <!-- Name Tag Box - Position adjusted upward -->
@@ -959,9 +960,6 @@
                     </a-entity>
                 </a-entity>
             </a-entity>
-
-
-
 
     </a-scene>
     <div id="ui-root"></div>
