@@ -8,6 +8,46 @@ import { sendDefaultMessages, defaultResponse } from "./modules/defaultMessages.
 import { convertAudioToText } from "./modules/whisper.mjs";
 import { initializeElevenLabs } from "./modules/elevenLabs.mjs";
 
+
+// Add this function after imports
+const determineEmotion = (text) => {
+  const textLower = text.toLowerCase();
+  
+  // Check for emotional triggers in strict order
+  if (textLower.includes('sad') || 
+      textLower.includes('sorry') || 
+      textLower.includes('fail') || 
+      textLower.includes('regret') || 
+      textLower.includes('unfortunate')) {
+    return {
+      animation: 'SadIdle',
+      facialExpression: 'sad'
+    };
+  } else if (textLower.includes('happy') || 
+             textLower.includes('great') || 
+             textLower.includes('excellent') || 
+             textLower.includes('perfect') ||
+             textLower.includes('success')) {
+    return {
+      animation: 'HappyIdle',
+      facialExpression: 'smile'
+    };
+  } else if (textLower.includes('surprised') || 
+             textLower.includes('wow') || 
+             textLower.includes('amazing')) {
+    return {
+      animation: 'Surprised',
+      facialExpression: 'surprised'
+    };
+  }
+
+  return {
+    animation: 'TalkingOne',
+    facialExpression: 'default'
+  };
+};
+
+
 dotenv.config();
 
 const app = express();
@@ -120,8 +160,7 @@ app.post("/tts", async (req, res) => {
     
     if (defaultMessages) {
       console.log("Sending default messages:", defaultMessages.map(m => `${m.text} (${m.animation}, ${m.facialExpression})`));
-      res.send({ messages: defaultMessages });
-      return;
+      return res.send({ messages: defaultMessages });
     }
     
     const openAIResponse = await openAIChain.invoke({
@@ -135,51 +174,38 @@ app.post("/tts", async (req, res) => {
 
     const processedMessages = await lipSync({ messages: openAIResponse.messages });
     
-    // Format for Mozilla Hubs chat menu
     const formattedResponse = {
-      messages: processedMessages.map(msg => ({
-        text: msg.text,
-        audio: msg.audio,
-        animation: msg.animation || 'TalkingOne',
-        facialExpression: msg.facialExpression || 'default',
-        lipsync: msg.lipsync
-      }))
+      messages: processedMessages.map(msg => {
+        const emotion = determineEmotion(msg.text);
+        return {
+          text: msg.text,
+          audio: msg.audio,
+          // Use detected emotion or provided animation
+          animation: msg.animation || emotion.animation,
+          facialExpression: msg.facialExpression || emotion.expression,
+          lipsync: msg.lipsync || []
+        };
+      })
     };
-    
-    console.log("Sending response with animations:", 
-      formattedResponse.messages.map(m => `${m.animation} (${m.facialExpression})`));
-      
-    res.send(formattedResponse);
-    
+
+    return res.send(formattedResponse);
   } catch (error) {
     console.error('Error:', error);
     const errorResponse = [{
       text: "I'm sorry, there seems to be an error. Could you please try again?",
-      animation: "Idle",
+      animation: "SadIdle",  // Explicitly use SadIdle
       facialExpression: "sad"
     }];
     
     try {
       const processedError = await lipSync({ messages: errorResponse });
-      res.send({ 
-        messages: processedError.map(msg => ({
-          ...msg,
-          animation: 'Idle',
-          facialExpression: 'sad'
-        }))
-      });
+      return res.send({ messages: processedError });
     } catch (e) {
-      res.status(500).send({ 
-        error: 'Failed to process response',
-        messages: [{
-          text: "System error occurred. Please try again later.",
-          animation: "Idle",
-          facialExpression: "sad"
-        }]
-      });
+      return res.status(500).send({ error: 'Failed to process response' });
     }
   }
 });
+
 
 // Speech to Text endpoint
 app.post("/sts", async (req, res) => {
@@ -202,13 +228,16 @@ app.post("/sts", async (req, res) => {
     
     // Format for Mozilla Hubs chat menu
     const formattedResponse = {
-      messages: processedMessages.map(msg => ({
-        text: msg.text,
-        audio: msg.audio,
-        animation: msg.animation || 'TalkingOne',
-        facialExpression: msg.facialExpression || 'default',
-        lipsync: msg.lipsync
-      }))
+      messages: processedMessages.map(msg => {
+        const emotion = determineEmotion(msg.text);
+        return {
+          text: msg.text,
+          audio: msg.audio,
+          animation: msg.animation || emotion.animation,
+          facialExpression: msg.facialExpression || emotion.expression,
+          lipsync: msg.lipsync
+        };
+      })
     };
 
     res.send(formattedResponse);
