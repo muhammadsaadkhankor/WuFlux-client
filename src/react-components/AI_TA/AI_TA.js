@@ -51,92 +51,131 @@ const ChatComponent = ({ onClose }) => {
         saveMessagesToStorage(messages);
     }, [messages]);
 
-   // In paste-2.txt (ChatComponent.jsx or AI_TA.js)
-   const handleDtalkResponse = async (response) => {
-    if (response.messages?.[0]) {
-        const msg = response.messages[0];
-        const dtalkNPC = document.querySelector('#dtalk-npc');
-        
-        if (dtalkNPC) {
-            if (!dtalkNPC.components['dtalk-hub-animation'] || !dtalkNPC.components['dtalk-facial']) {
-                console.error("Required components not found!");
-                return;
-            }
-
-            if (msg.audio && voiceEnabled) {
-                const audio = new Audio(`data:audio/mp3;base64,${msg.audio}`);
-                const facialComponent = dtalkNPC.components['dtalk-facial'];
-
-                // Set initial animation based on response emotion/type
-                const initialAnimation = msg.animation || 'TalkingOne';
-                console.log("Setting initial animation:", initialAnimation);
+    const handleDtalkResponse = async (response) => {
+        if (response.messages?.[0]) {
+            const msg = response.messages[0];
+            const dtalkNPC = document.querySelector('#dtalk-npc');
+            
+            if (dtalkNPC) {
+                console.log("Found dtalk-npc entity");
                 
-                // Handle emotional animations (Angry, Surprised, etc.)
-                if (initialAnimation.includes('Angry') || 
-                    initialAnimation.includes('Surprised') || 
-                    initialAnimation.includes('Sad')) {
-                    dtalkNPC.setAttribute('dtalk-hub-animation', {
-                        animation: initialAnimation
-                    });
-                } else {
-                    // Default talking animation sequence
-                    let isFirstPart = true;
-                    dtalkNPC.setAttribute('dtalk-hub-animation', {
-                        animation: 'TalkingOne'
-                    });
-
-                    // Switch animation halfway through the audio
-                    audio.addEventListener('timeupdate', () => {
-                        if (isFirstPart && audio.currentTime >= audio.duration / 2) {
-                            isFirstPart = false;
-                            dtalkNPC.setAttribute('dtalk-hub-animation', {
-                                animation: 'TalkingTwo'
-                            });
-                            console.log("Switching to TalkingTwo animation");
-                        }
-                    });
+                // Check for necessary components
+                if (!dtalkNPC.components['dtalk-hub-animation'] || !dtalkNPC.components['dtalk-facial']) {
+                    console.error("Required components not found!");
+                    return;
                 }
-
-                // Set facial expression
-                if (msg.facialExpression) {
-                    dtalkNPC.setAttribute('dtalk-facial', {
-                        facialExpression: msg.facialExpression,
-                        enableLipSync: true
-                    });
-                }
-
-                // Handle lip sync
-                if (facialComponent && msg.lipsync) {
-                    console.log("Setting up lipsync:", msg.lipsync);
-                    facialComponent.handleLipsync(msg.lipsync, audio);
-                }
-
-                audio.onended = () => {
-                    console.log("Audio playback ended, returning to idle");
-                    dtalkNPC.setAttribute('dtalk-hub-animation', {
-                        animation: 'Idle'
-                    });
-                    dtalkNPC.setAttribute('dtalk-facial', {
-                        facialExpression: 'default',
-                        enableLipSync: false
-                    });
-                    if (facialComponent) {
-                        facialComponent.resetLipSync();
+    
+                if (msg.audio && voiceEnabled) {
+                    const audio = new Audio(`data:audio/mp3;base64,${msg.audio}`);
+                    const facialComponent = dtalkNPC.components['dtalk-facial'];
+                    
+                    // Determine animation based on message content
+                    const text = msg.text.toLowerCase();
+                    let currentAnimation = 'TalkingOne';
+                    let currentExpression = 'default';
+                    
+                    // Enhanced emotion detection
+                    if (text.includes('sad') || text.includes('sorry') || text.includes('fail') || 
+                        text.includes('regret') || text.includes('unfortunate')) {
+                        currentAnimation = 'SadIdle';
+                        currentExpression = 'sad';
+                        console.log("Setting sad animation and expression");
+                    } else if (text.includes('happy') || text.includes('great') || text.includes('excited') || 
+                             text.includes('success') || text.includes('perfect')) {
+                        currentAnimation = 'HappyIdle';
+                        currentExpression = 'smile';
+                        console.log("Setting happy animation and expression");
                     }
-                };
-
-                try {
-                    await audio.play();
-                } catch (error) {
-                    console.error("Audio playback error:", error);
-                    if (facialComponent) {
-                        facialComponent.resetLipSync();
+    
+                    // Set initial animation
+                    console.log("Setting animation:", currentAnimation);
+                    dtalkNPC.setAttribute('dtalk-hub-animation', {
+                        animation: msg.animation || currentAnimation
+                    });
+                    
+                    // Set facial expression
+                    console.log("Setting facial expression:", currentExpression);
+                    dtalkNPC.setAttribute('dtalk-facial', {
+                        facialExpression: msg.facialExpression || currentExpression,
+                        enableLipSync: true,
+                        morphSpeed: 0.15,
+                        visemeIntensity: 0.8
+                    });
+    
+                    // Process lipsync data if available
+                    if (msg.lipsync) {
+                        console.log("Processing lipsync data");
+                        let lipsyncData;
+                        
+                        if (Array.isArray(msg.lipsync)) {
+                            lipsyncData = { mouthCues: msg.lipsync };
+                        } else if (msg.lipsync.mouthCues) {
+                            lipsyncData = msg.lipsync;
+                        } else {
+                            console.warn("Unknown lipsync format:", msg.lipsync);
+                            lipsyncData = { mouthCues: [] };
+                        }
+    
+                        if (facialComponent) {
+                            // Set base mouth shape
+                            facialComponent.setMorphTarget('mouthOpen', 0.2);
+                            
+                            // Initialize lip sync
+                            if (facialComponent.handleLipsync) {
+                                facialComponent.handleLipsync(lipsyncData, audio);
+                            }
+                            
+                            // Update visemes during playback
+                            audio.addEventListener('timeupdate', () => {
+                                if (facialComponent.updateVisemeForTime) {
+                                    facialComponent.updateVisemeForTime(audio.currentTime, lipsyncData.mouthCues);
+                                }
+                            });
+                        }
+                    }
+    
+                    // Handle audio end cleanup
+                    audio.onended = () => {
+                        console.log("Audio playback ended");
+                        
+                        // Reset lip sync first
+                        if (facialComponent && facialComponent.resetLipSync) {
+                            facialComponent.resetLipSync();
+                        }
+    
+                        // Keep emotion state briefly before returning to idle
+                        setTimeout(() => {
+                            console.log("Returning to Idle state");
+                            dtalkNPC.setAttribute('dtalk-hub-animation', {
+                                animation: 'Idle'
+                            });
+                            dtalkNPC.setAttribute('dtalk-facial', {
+                                facialExpression: 'default',
+                                enableLipSync: false
+                            });
+                        }, 1000);
+                    };
+    
+                    // Start audio playback
+                    try {
+                        await audio.play();
+                    } catch (error) {
+                        console.error("Audio playback error:", error);
+                        
+                        // Reset on error
+                        if (facialComponent && facialComponent.resetLipSync) {
+                            facialComponent.resetLipSync();
+                        }
+                        dtalkNPC.setAttribute('dtalk-hub-animation', { animation: 'Idle' });
+                        dtalkNPC.setAttribute('dtalk-facial', {
+                            facialExpression: 'default',
+                            enableLipSync: false
+                        });
                     }
                 }
             }
         }
-    }
-};
+    };
     const speak = (text) => {
         if (voiceEnabled) {
             setIsSpeaking(true);
