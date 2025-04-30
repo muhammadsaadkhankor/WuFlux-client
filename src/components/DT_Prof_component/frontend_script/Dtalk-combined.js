@@ -3912,23 +3912,24 @@ AFRAME.registerComponent("dtalk-skeleton-debug", {
   };
   
   // Viseme mappings for lip sync
-  const VISEMES = {
-    sil: "viseme_sil",
-    PP: "viseme_PP",
-    FF: "viseme_FF",
-    TH: "viseme_TH",
-    DD: "viseme_DD",
-    kk: "viseme_kk",
-    CH: "viseme_CH",
-    SS: "viseme_SS",
-    nn: "viseme_nn",
-    RR: "viseme_RR",
-    aa: "viseme_aa",
-    E: "viseme_E",
-    I: "viseme_I",
-    O: "viseme_O",
-    U: "viseme_U"
-  };
+// Update the VISEMES mapping to match Mozilla Hubs format
+const VISEMES = {
+  sil: "viseme_sil",     // Silence/closed mouth
+  PP: "viseme_PP",       // P, B, M sounds
+  FF: "viseme_FF",       // F, V sounds
+  TH: "viseme_TH",       // Th sounds
+  DD: "viseme_DD",       // D, T sounds
+  kk: "viseme_kk",       // K, G sounds
+  CH: "viseme_CH",       // Ch, J sounds
+  SS: "viseme_SS",       // S, Z sounds
+  nn: "viseme_nn",       // N sounds
+  RR: "viseme_RR",       // R sounds
+  aa: "viseme_aa",       // Ah sounds
+  E: "viseme_E",         // Eh sounds
+  I: "viseme_I",         // Ih sounds
+  O: "viseme_O",         // Oh sounds
+  U: "viseme_U"          // Oo sounds
+};
   // All supported morph targets
   const MORPH_TARGETS = [
     "mouthOpen",
@@ -4131,7 +4132,7 @@ blink() {
 updateVisemeForTime(currentTime, mouthCues) {
   if (!mouthCues || !mouthCues.length) return;
   
-  // Find the viseme active at this time
+  // Find current viseme and calculate intensity
   let currentViseme = null;
   let currentIntensity = 0;
   let exactMatch = false;
@@ -4141,17 +4142,13 @@ updateVisemeForTime(currentTime, mouthCues) {
       const start = parseFloat(cue.start);
       const end = parseFloat(cue.end);
       
-      // Check if current time is within this cue
       if (currentTime >= start && currentTime <= end) {
-          // Calculate intensity (maximum at middle of viseme)
           const duration = end - start;
           const position = (currentTime - start) / duration;
           
-          // Use bell curve for smoother transitions
-          const intensity = Math.sin(position * Math.PI); 
-          
+          // Smoother bell curve for transitions
+          currentIntensity = Math.sin(position * Math.PI);
           currentViseme = cue.value;
-          currentIntensity = intensity;
           exactMatch = true;
           break;
       }
@@ -4181,92 +4178,83 @@ updateVisemeForTime(currentTime, mouthCues) {
   }
   
   // Apply the viseme if found
-  if (currentViseme) {
-      this.applyHubsViseme(currentViseme, currentIntensity);
-  } else {
-      // Reset to neutral if no viseme active
-      this.resetViseme();
-  }
+   // Apply the viseme
+   if (currentViseme) {
+    this.applyHubsViseme(currentViseme, currentIntensity);
+} else {
+    // Return to neutral pose smoothly
+    this.applyHubsViseme('sil', 0.1);
+}
 },
 
 
 applyHubsViseme(visemeKey, intensity) {
-  // Map viseme keys to common morph target patterns with Mozilla Hubs specific patterns
+  // Viseme to morph target mapping for Mozilla Hubs
   const visemeMap = {
-      'A': ['viseme_PP', 'viseme_A', 'PP', 'mouthPress', 'jawOpen0', 'Viseme.PP', 'Phoneme.PP', 'mouth_PP'],
-      'B': ['viseme_kk', 'viseme_B', 'kk', 'mouthK', 'Viseme.kk', 'Phoneme.kk', 'mouth_K'],
-      'C': ['viseme_I', 'viseme_C', 'I', 'mouthI', 'jawOpen50', 'Viseme.I', 'Phoneme.I', 'mouth_I'],
-      'D': ['viseme_aa', 'viseme_D', 'aa', 'mouthA', 'jawOpen25', 'Viseme.aa', 'Phoneme.aa', 'mouth_AA'],
-      'E': ['viseme_E', 'E', 'mouthE', 'jawOpen75', 'Viseme.E', 'Phoneme.E', 'mouth_E', 'Mouth_Open', 'JawOpen.35'],
-      'F': ['viseme_U', 'viseme_F', 'U', 'mouthU', 'jawOpen100', 'Viseme.U', 'Phoneme.U', 'mouth_U', 'JawOpen.50'],
-      'G': ['viseme_FF', 'viseme_G', 'FF', 'mouthF', 'Viseme.FF', 'Phoneme.FF', 'mouth_F', 'JawOpen.10'],
-      'H': ['viseme_TH', 'viseme_H', 'TH', 'mouthTH', 'Viseme.TH', 'Phoneme.TH', 'mouth_TH', 'JawOpen.25'],
-      'X': ['viseme_sil', 'viseme_X', 'sil', 'mouthClose', 'mouthRest', 'Viseme.sil', 'Phoneme.sil', 'mouth_close']
+      'sil': ['viseme_sil', 'mouthClose'],
+      'PP': ['viseme_PP', 'mouthPress'],
+      'FF': ['viseme_FF', 'mouthF'],
+      'TH': ['viseme_TH', 'mouthTH'],
+      'DD': ['viseme_DD', 'mouthD'],
+      'kk': ['viseme_kk', 'mouthK'],
+      'CH': ['viseme_CH', 'mouthCH'],
+      'SS': ['viseme_SS', 'mouthS'],
+      'nn': ['viseme_nn', 'mouthN'],
+      'RR': ['viseme_RR', 'mouthR'],
+      'aa': ['viseme_aa', 'mouthA', 'jawOpen'],
+      'E': ['viseme_E', 'mouthE'],
+      'I': ['viseme_I', 'mouthI'],
+      'O': ['viseme_O', 'mouthO'],
+      'U': ['viseme_U', 'mouthU']
   };
-  
-  // Add key Mozilla Hubs morph targets that may have different names
-  const jawOpenTargets = [
-      'mouthOpen', 'JawOpen', 'jawOpen', 'MouthOpen', 'Mouth_Open', 'mouth_open',
-      'JawOpen.25', 'JawOpen.50', 'JawOpen.75', 'JawOpen.100',
-      'FacialExpression_Mouth_Open'
-  ];
-  
-  // Get potential targets for this viseme
-  const targets = visemeMap[visemeKey] || [`viseme_${visemeKey}`, visemeKey];
-  
-  // Track if we found and applied a target
+
+  // Get morph targets for this viseme
+  const targets = visemeMap[visemeKey] || [];
   let applied = false;
-  
-  // Try specific viseme targets first
+
+  // Apply viseme morphs
   for (const target of targets) {
       Object.values(this.morphTargets).forEach(({dictionary, influences}) => {
           const index = dictionary[target];
           if (typeof index !== 'undefined') {
-              influences[index] = THREE.MathUtils.lerp(influences[index], intensity, 0.3);
-              applied = true;
-          }
-      });
-      
-      // If we found a match, no need to try more targets
-      if (applied) break;
-  }
-  
-  // Apply jaw opening based on viseme intensity
-  // This is the key part for Mozilla Hubs avatars
-  let jawOpenValue = 0;
-  
-  // Map visemes to appropriate jaw opening amounts
-  switch(visemeKey) {
-      case 'A': jawOpenValue = intensity * 0.2; break;  // Slight opening
-      case 'B': jawOpenValue = intensity * 0.3; break;
-      case 'C': jawOpenValue = intensity * 0.5; break;  // Medium opening
-      case 'D': jawOpenValue = intensity * 0.4; break;
-      case 'E': jawOpenValue = intensity * 0.7; break;  // Wide opening
-      case 'F': jawOpenValue = intensity * 0.6; break;
-      case 'G': jawOpenValue = intensity * 0.3; break;
-      case 'H': jawOpenValue = intensity * 0.4; break;
-      case 'X': jawOpenValue = 0; break;               // Closed
-      default:  jawOpenValue = intensity * 0.1;
-  }
-  
-  // Apply to all possible jaw/mouth open targets
-  for (const target of jawOpenTargets) {
-      Object.values(this.morphTargets).forEach(({dictionary, influences}) => {
-          const index = dictionary[target];
-          if (typeof index !== 'undefined') {
-              influences[index] = THREE.MathUtils.lerp(influences[index], jawOpenValue, 0.3);
+              // Use smooth lerping for transitions
+              influences[index] = THREE.MathUtils.lerp(
+                  influences[index], 
+                  intensity,
+                  0.3
+              );
               applied = true;
           }
       });
   }
-  
-  // Log only once per viseme application with audio time if available
-  if (this.currentAudio) {
-      console.log(`Applying viseme ${visemeKey} at time ${this.currentAudio.currentTime.toFixed(3)}, intensity: ${intensity.toFixed(2)}`);
-  } else {
-      console.log(`Viseme: ${visemeKey} at ${(Date.now() % 10000) / 1000}s (${intensity.toFixed(2)})`);
+
+  // Add jaw movement based on viseme
+  const jawOpenAmount = {
+      'sil': 0.0,
+      'PP': 0.1,
+      'FF': 0.2,
+      'TH': 0.3,
+      'DD': 0.4,
+      'kk': 0.5,
+      'CH': 0.4,
+      'SS': 0.3,
+      'nn': 0.4,
+      'RR': 0.6,
+      'aa': 0.8,
+      'E': 0.7,
+      'I': 0.4,
+      'O': 0.8,
+      'U': 0.6
+  }[visemeKey] || 0.1;
+
+  // Apply jaw opening
+  this.setMorphTarget('mouthOpen', jawOpenAmount * intensity, 0.3);
+  this.setMorphTarget('jawOpen', jawOpenAmount * intensity, 0.3);
+
+  if (this.data.debug) {
+      console.log(`Viseme: ${visemeKey} (${intensity.toFixed(2)}) Jaw: ${jawOpenAmount.toFixed(2)}`);
   }
-  
+
   return applied;
 },
 setMorphTarget(targetName, value, speed = this.data.morphSpeed) {
