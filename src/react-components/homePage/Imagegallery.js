@@ -125,33 +125,7 @@ const ImageGallery = () => {
           </div>
           
           <div className="right-column">
-            {/* ELG5121 Card */}
-            <div
-              className="gallery-card"
-              onClick={() => handleCardClick({ title: 'ELG5121' })}
-            >
-              <div className="gallery-card-inner">
-                <img src={elg5121Image} alt="ELG5121" className="card-image" />
-                <div className="gallery-card-label">
-                  <h3>ELG5121</h3>
-                </div>
-              </div>
-            </div>
-
-            {/* SEG3125/3525 Card */}
-            <div
-              className="gallery-card"
-              onClick={() => handleCardClick({ title: 'SEG3125/3525' })}
-            >
-              <div className="gallery-card-inner">
-                <img src={seg3125Image} alt="SEG3125/3525" className="card-image" />
-                <div className="gallery-card-label">
-                  <h3>SEG3125/3525</h3>
-                </div>
-              </div>
-            </div>
-
-            {/* Other Non-Lecture Rooms */}
+            {/* Dynamic Non-Lecture Rooms - First */}
             {nonLectureRooms.map((room) => (
               <div
                 key={room.url}
@@ -166,6 +140,32 @@ const ImageGallery = () => {
                 </div>
               </div>
             ))}
+
+            {/* ELG5121 Card - After dynamic rooms */}
+            <div
+              className="gallery-card"
+              onClick={() => handleCardClick({ title: 'ELG5121' })}
+            >
+              <div className="gallery-card-inner">
+                <img src={elg5121Image} alt="ELG5121" className="card-image" />
+                <div className="gallery-card-label">
+                  <h3>ELG5121</h3>
+                </div>
+              </div>
+            </div>
+
+            {/* SEG3125/3525 Card - Last */}
+            <div
+              className="gallery-card"
+              onClick={() => handleCardClick({ title: 'SEG3125/3525' })}
+            >
+              <div className="gallery-card-inner">
+                <img src={seg3125Image} alt="SEG3125/3525" className="card-image" />
+                <div className="gallery-card-label">
+                  <h3>SEG3125/3525</h3>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
