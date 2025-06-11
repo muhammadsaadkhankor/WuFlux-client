@@ -64,13 +64,16 @@ const getAudioDuration = async (fileName) => {
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 
-const lipSync = async ({ messages }) => {
-  if (!Array.isArray(messages)) {
-    throw new TypeError("Expected messages to be an array");
+const lipSync = async (messages) => {
+  // Ensure messages is an array
+  const messageArray = Array.isArray(messages) ? messages : [messages];
+  
+  if (!messageArray || messageArray.length === 0) {
+    throw new TypeError("Expected non-empty messages array");
   }
 
   // Check dependencies first
-  const dependenciesInstalled = await checkDependencies();
+ const dependenciesInstalled = await checkDependencies();
   if (!dependenciesInstalled) {
     throw new Error('Required dependencies are not installed. Please install ffmpeg.');
   }

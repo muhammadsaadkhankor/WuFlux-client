@@ -1,53 +1,123 @@
-import { ChatOpenAI } from "@langchain/openai";
-import { ChatPromptTemplate } from "@langchain/core/prompts";
-import { StructuredOutputParser } from "langchain/output_parsers";
-import { z } from "zod";
 import dotenv from "dotenv";
-
 dotenv.config();
 
-const template = `
-  You are Professor Abed, an intelligent and friendly AI assitant.
-  You will always respond with a JSON array of messages, with a maximum of 3 messages:
-  \n{format_instructions}.
-  Each message has properties for text, facialExpression, and animation.
-  The different facial expressions are: smile, sad, angry, surprised, funnyFace, and default.
-  The different animations are: Idle, TalkingOne, TalkingThree, SadIdle, Defeated, Angry, 
-  Surprised, DismissingGesture and ThoughtfulHeadShake.
-`;
+import fetch from "node-fetch";
+import { z } from "zod";
 
-const prompt = ChatPromptTemplate.fromMessages([
-  ["ai", template],
-  ["human", "{question}"],
-]);
-
-const model = new ChatOpenAI({
-  openAIApiKey: process.env.OPENAI_API_KEY || "-",
-  modelName: process.env.OPENAI_MODEL || "gpt-4", // Changed from "davinci" to "gpt-3.5-turbo"
-  temperature: 0.2,
+// Create parser for validation
+const parser = z.object({
+  messages: z.array(
+    z.object({
+      text: z.string(),
+      facialExpression: z.enum([
+        "smile", "sad", "angry", "surprised", "funnyFace", "default"
+      ]),
+      animation: z.enum([
+        "Idle", "TalkingOne", "TalkingTwo", "TalkingThree", "SadIdle", "Defeated",
+        "Angry", "Surprised", "DismissingGesture", "ThoughtfulHeadShake"
+      ]),
+    })
+  ),
 });
 
-const parser = StructuredOutputParser.fromZodSchema(
-  z.object({
-    messages: z.array(
-      z.object({
-        text: z.string().describe("Text to be spoken by the AI"),
-        facialExpression: z
-          .string()
-          .describe(
-            "Facial expression to be used by the AI. Select from: smile, sad, angry, surprised, funnyFace, and default"
-          ),
-        animation: z
-          .string()
-          .describe(
-            `Animation to be used by the AI. Select from: Idle, TalkingOne, TalkingThree, SadIdle, 
-            Defeated, Angry, Surprised, DismissingGesture, and ThoughtfulHeadShake.`
-          ),
-      })
-    ),
-  })
-);
+class LocalLlamaChain {
+  constructor() {
+    this.apiKey = process.env.OPENAI_API_KEY || '';
+    this.baseUrl = process.env.API_BASE_URL || 'https://haptic.zapaura.com';
+  }
 
-const openAIChain = prompt.pipe(model).pipe(parser);
+  async generateResponse(question) {
+    try {
+      console.log(`Calling LLaMA API at: ${this.baseUrl}`);
 
-export { openAIChain, parser };
+      const response = await fetch(`${this.baseUrl}/api/secured-query`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': this.apiKey
+        },
+        body: JSON.stringify({ question })
+      });
+
+      if (!response.ok) {
+        throw new Error(`API Error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      let responseText = data.answer || '';
+
+      // Clean up the response - remove extra whitespace and quotation marks
+      responseText = responseText.trim();
+      responseText = responseText.replace(/^"|"$/g, '');
+
+      // Determine facial expression and animation based on response content
+      let animation = "TalkingTwo"; // Default to medium animation
+      let facialExpression = "default";
+
+      // Simple sentiment detection for facial expressions
+      const lowercaseText = responseText.toLowerCase();
+      if (
+        lowercaseText.includes("happy") ||
+        lowercaseText.includes("great") ||
+        lowercaseText.includes("wonderful") ||
+        lowercaseText.includes("love") ||
+        lowercaseText.includes("enjoy")
+      ) {
+        facialExpression = "smile";
+      } else if (
+        lowercaseText.includes("sad") ||
+        lowercaseText.includes("sorry") ||
+        lowercaseText.includes("unfortunate") ||
+        lowercaseText.includes("regret")
+      ) {
+        facialExpression = "sad";
+      } else if (
+        lowercaseText.includes("angry") ||
+        lowercaseText.includes("upset") ||
+        lowercaseText.includes("frustrated")
+      ) {
+        facialExpression = "angry";
+      }
+
+      // Choose animation based on content length
+      if (responseText.length < 50) {
+        animation = "TalkingOne"; // Short response
+      } else if (responseText.length > 100) {
+        animation = "TalkingThree"; // Longer response
+      }
+
+      return {
+        messages: [
+          {
+            text: responseText,
+            facialExpression,
+            animation,
+          },
+        ],
+      };
+    } catch (error) {
+      console.error("Error calling LLaMA API:", error);
+      return {
+        messages: [
+          {
+            text: "I'm sorry, I couldn't process that request right now. Could you please try again?",
+            facialExpression: "sad",
+            animation: "Idle",
+          },
+        ],
+      };
+    }
+  }
+}
+
+// Create chain interface matching original OpenAI chain
+const openAIChain = {
+  invoke: async ({ question }) => {
+    const model = new LocalLlamaChain();
+    const response = await model.generateResponse(question);
+    // Validate response with zod parser
+    return parser.parse(response);
+  }
+};
+
+export { openAIChain, parser, LocalLlamaChain };
