@@ -3401,17 +3401,27 @@ AFRAME.registerComponent("dtalk-skeleton-debug", {
       }
     },
     
-    update(oldData) {
-      // React to animation changes properly
-      if (oldData.animation !== this.data.animation && this.data.animation) {
-        if (this.data.debug) {
-          console.log(`[dtalk-hub-animation] Animation change request: ${oldData.animation} → ${this.data.animation}`);
-        }
+    // update(oldData) {
+    //   // React to animation changes properly
+    //   if (oldData.animation !== this.data.animation && this.data.animation) {
+    //     if (this.data.debug) {
+    //       console.log(`[dtalk-hub-animation] Animation change request: ${oldData.animation} → ${this.data.animation}`);
+    //     }
         
-        // Play the new animation without forcing Idle
+    //     // Play the new animation without forcing Idle
+    //     this.playAnimation(this.data.animation);
+    //   }
+    // },
+
+    update(oldData) {
+    // Remove the force Idle animation
+    if (oldData.animation !== this.data.animation && this.data.animation) {
+        if (this.data.debug) {
+            console.log(`[dtalk-hub-animation] Animation changed: ${oldData.animation} → ${this.data.animation}`);
+        }
         this.playAnimation(this.data.animation);
-      }
-    },
+    }
+},
     
     findAnimation(animName) {
       if (!this.animations || !animName) return null;
@@ -3846,16 +3856,56 @@ AFRAME.registerComponent("dtalk-skeleton-debug", {
   });
 
   // Facial expression mappings from dtalk
-  const FACIAL_EXPRESSIONS = {
+const FACIAL_EXPRESSIONS = {
     default: {},
     smile: {
-        browInnerUp: 0.17,
-        eyeSquintLeft: 0.4,
-        eyeSquintRight: 0.44,
-        noseSneerLeft: 0.1700000727403593,
-        noseSneerRight: 0.14000002836874015,
-        mouthPressLeft: 0.61,
-        mouthPressRight: 0.41000000000000003,
+        browInnerUp: 0.3,
+        eyeSquintLeft: 0.5,
+        eyeSquintRight: 0.5,
+        mouthSmileLeft: 0.8,
+        mouthSmileRight: 0.8,
+        mouthPressLeft: 0.4,
+        mouthPressRight: 0.4,
+        cheekSquintLeft: 0.3,
+        cheekSquintRight: 0.3
+    },
+    sad: {
+        mouthFrownLeft: 0.9,
+        mouthFrownRight: 0.9,
+        mouthShrugLower: 0.6,
+        browInnerUp: 0.7,
+        browDownLeft: 0.4,
+        browDownRight: 0.4,
+        eyeSquintLeft: 0.6,
+        eyeSquintRight: 0.6,
+        eyeLookDownLeft: 0.3,
+        eyeLookDownRight: 0.3,
+        mouthLowerDownLeft: 0.3,
+        mouthLowerDownRight: 0.3
+    },
+    surprised: {
+        eyeWideLeft: 0.8,
+        eyeWideRight: 0.8,
+        browInnerUp: 0.8,
+        browOuterUpLeft: 0.6,
+        browOuterUpRight: 0.6,
+        jawOpen: 0.3,
+        mouthFunnel: 0.4,
+        mouthOpen: 0.5
+    },
+    angry: {
+        browDownLeft: 0.8,
+        browDownRight: 0.8,
+        eyeSquintLeft: 0.9,
+        eyeSquintRight: 0.9,
+        noseSneerLeft: 0.7,
+        noseSneerRight: 0.7,
+        mouthShrugLower: 0.6,
+        mouthFrownLeft: 0.5,
+        mouthFrownRight: 0.5,
+        cheekSquintLeft: 0.8,
+        cheekSquintRight: 0.8,
+        jawForward: 0.4
     },
     funnyFace: {
         jawLeft: 0.63,
@@ -3870,66 +3920,30 @@ AFRAME.registerComponent("dtalk-skeleton-debug", {
         mouthRollLower: 0.32,
         mouthSmileLeft: 0.35499733688813034,
         mouthSmileRight: 0.35499733688813034,
-    },
-    sad: {
-        mouthFrownLeft: 1,
-        mouthFrownRight: 1,
-        mouthShrugLower: 0.78341,
-        browInnerUp: 0.452,
-        eyeSquintLeft: 0.72,
-        eyeSquintRight: 0.75,
-        eyeLookDownLeft: 0.5,
-        eyeLookDownRight: 0.5,
-        jawForward: 1,
-    },
-    surprised: {
-        eyeWideLeft: 0.5,
-        eyeWideRight: 0.5,
-        jawOpen: 0,
-        mouthFunnel: 0.2,
-        browInnerUp: 1,
-    },
-    angry: {
-        browDownLeft: 1,
-        browDownRight: 1,
-        eyeSquintLeft: 1,
-        eyeSquintRight: 1,
-        jawForward: 1,
-        jawLeft: 1,
-        mouthShrugLower: 1,
-        noseSneerLeft: 1,
-        noseSneerRight: 0.42,
-        eyeLookDownLeft: 0.16,
-        eyeLookDownRight: 0.16,
-        cheekSquintLeft: 1,
-        cheekSquintRight: 1,
-        mouthClose: 0.23,
-        mouthFunnel: 0.63,
-        mouthDimpleRight: 1,
     }
-  };
-  
-  // Viseme mappings for lip sync
-// Update the VISEMES mapping to match Mozilla Hubs format
-const VISEMES = {
-  sil: "viseme_sil",     // Silence/closed mouth
-  PP: "viseme_PP",       // P, B, M sounds
-  FF: "viseme_FF",       // F, V sounds
-  TH: "viseme_TH",       // Th sounds
-  DD: "viseme_DD",       // D, T sounds
-  kk: "viseme_kk",       // K, G sounds
-  CH: "viseme_CH",       // Ch, J sounds
-  SS: "viseme_SS",       // S, Z sounds
-  nn: "viseme_nn",       // N sounds
-  RR: "viseme_RR",       // R sounds
-  aa: "viseme_aa",       // Ah sounds
-  E: "viseme_E",         // Eh sounds
-  I: "viseme_I",         // Ih sounds
-  O: "viseme_O",         // Oh sounds
-  U: "viseme_U"          // Oo sounds
 };
-  // All supported morph targets
-  const MORPH_TARGETS = [
+
+// Viseme mappings for lip sync - Updated to match Mozilla Hubs format
+const VISEMES = {
+    sil: "viseme_sil",     // Silence/closed mouth
+    PP: "viseme_PP",       // P, B, M sounds
+    FF: "viseme_FF",       // F, V sounds
+    TH: "viseme_TH",       // Th sounds
+    DD: "viseme_DD",       // D, T sounds
+    kk: "viseme_kk",       // K, G sounds
+    CH: "viseme_CH",       // Ch, J sounds
+    SS: "viseme_SS",       // S, Z sounds
+    nn: "viseme_nn",       // N sounds
+    RR: "viseme_RR",       // R sounds
+    aa: "viseme_aa",       // Ah sounds
+    E: "viseme_E",         // Eh sounds
+    I: "viseme_I",         // Ih sounds
+    O: "viseme_O",         // Oh sounds
+    U: "viseme_U"          // Oo sounds
+};
+
+// All supported morph targets
+const MORPH_TARGETS = [
     "mouthOpen",
     "viseme_sil",
     "viseme_PP",
@@ -3999,8 +4013,8 @@ const VISEMES = {
     "tongueOut",
     "eyeBlinkLeft",
     "eyeBlinkRight"
-  ];
-  
+];
+
 AFRAME.registerComponent("dtalk-facial", {
     schema: {
         facialExpression: { type: "string", default: "default" },
@@ -4008,9 +4022,9 @@ AFRAME.registerComponent("dtalk-facial", {
         enableBlink: { type: "boolean", default: true },
         blinkInterval: { type: "number", default: 5000 },
         blinkDuration: { type: "number", default: 200 },
-        morphSpeed: { type: "number", default: 0.3 },
+        morphSpeed: { type: "number", default: 0.1 }, // Slower for smoother transitions
         enableLipSync: { type: "boolean", default: true },
-        visemeIntensity: { type: "number", default: 0.8 },
+        visemeIntensity: { type: "number", default: 0.6 }, // Reduced intensity
         debug: { type: "boolean", default: false }
     },
 
@@ -4106,14 +4120,14 @@ AFRAME.registerComponent("dtalk-facial", {
             
             Object.keys(prevExpression).forEach(target => {
                 if (expression[target] === undefined) {
-                    this.setMorphTarget(target, 0, 0.3);
+                    this.setMorphTarget(target, 0, 0.15);
                 }
             });
         }
 
         Object.entries(expression).forEach(([target, value]) => {
             if (target !== 'eyeBlinkLeft' && target !== 'eyeBlinkRight') {
-                this.setMorphTarget(target, value, 0.3);
+                this.setMorphTarget(target, value, 0.15);
             }
         });
 
@@ -4121,325 +4135,385 @@ AFRAME.registerComponent("dtalk-facial", {
         console.log(`Applied facial expression: ${expressionName}`);
     },
 
+    // FIXED: More subtle and accurate viseme application like DTalk
     applyVisemeWithIntensity(visemeKey, intensity) {
+        // DTalk-style viseme mapping with reduced jaw movement
         const visemeToMorphs = {
-            'sil': { 'mouthClose': 0.3, 'mouthOpen': 0.0 },
-            'PP': { 'mouthClose': 0.8, 'mouthPressLeft': 0.6, 'mouthPressRight': 0.6 },
-            'FF': { 'mouthLowerDownLeft': 0.5, 'mouthLowerDownRight': 0.5, 'mouthUpperUpLeft': 0.3, 'mouthUpperUpRight': 0.3, 'mouthOpen': 0.2 },
-            'TH': { 'mouthOpen': 0.3, 'mouthStretchLeft': 0.4, 'mouthStretchRight': 0.4 },
-            'DD': { 'mouthOpen': 0.4, 'jawOpen': 0.3 },
-            'kk': { 'mouthOpen': 0.5, 'jawOpen': 0.4 },
-            'CH': { 'mouthOpen': 0.4, 'mouthPucker': 0.3 },
-            'SS': { 'mouthClose': 0.4, 'mouthSmileLeft': 0.2, 'mouthSmileRight': 0.2 },
-            'nn': { 'mouthClose': 0.5, 'mouthOpen': 0.2 },
-            'RR': { 'mouthOpen': 0.6, 'mouthPucker': 0.4, 'jawOpen': 0.3 },
-            'aa': { 'mouthOpen': 0.8, 'jawOpen': 0.7 },
-            'E': { 'mouthOpen': 0.6, 'mouthSmileLeft': 0.3, 'mouthSmileRight': 0.3, 'jawOpen': 0.4 },
-            'I': { 'mouthOpen': 0.4, 'mouthSmileLeft': 0.5, 'mouthSmileRight': 0.5 },
-            'O': { 'mouthOpen': 0.8, 'mouthPucker': 0.6, 'jawOpen': 0.6 },
-            'U': { 'mouthOpen': 0.6, 'mouthPucker': 0.8, 'jawOpen': 0.4 }
+            'sil': { 
+                'mouthClose': 0.2,
+                'mouthOpen': 0.0
+            },
+            'PP': { 
+                'mouthClose': 0.7,
+                'mouthPressLeft': 0.4,
+                'mouthPressRight': 0.4
+            },
+            'FF': { 
+                'mouthLowerDownLeft': 0.3,
+                'mouthLowerDownRight': 0.3,
+                'mouthOpen': 0.15
+            },
+            'TH': { 
+                'mouthOpen': 0.2,
+                'mouthStretchLeft': 0.25,
+                'mouthStretchRight': 0.25
+            },
+            'DD': { 
+                'mouthOpen': 0.3,
+                'jawOpen': 0.1 // REDUCED jaw movement
+            },
+            'kk': { 
+                'mouthOpen': 0.35,
+                'jawOpen': 0.15 // REDUCED jaw movement
+            },
+            'CH': { 
+                'mouthOpen': 0.25,
+                'mouthPucker': 0.2
+            },
+            'SS': { 
+                'mouthClose': 0.3,
+                'mouthSmileLeft': 0.15,
+                'mouthSmileRight': 0.15
+            },
+            'nn': { 
+                'mouthClose': 0.4,
+                'mouthOpen': 0.1
+            },
+            'RR': { 
+                'mouthOpen': 0.4,
+                'mouthPucker': 0.3,
+                'jawOpen': 0.1 // REDUCED jaw movement
+            },
+            'aa': { 
+                'mouthOpen': 0.6,
+                'jawOpen': 0.2 // REDUCED jaw movement
+            },
+            'E': { 
+                'mouthOpen': 0.4,
+                'mouthSmileLeft': 0.2,
+                'mouthSmileRight': 0.2,
+                'jawOpen': 0.1 // REDUCED jaw movement
+            },
+            'I': { 
+                'mouthOpen': 0.25,
+                'mouthSmileLeft': 0.3,
+                'mouthSmileRight': 0.3
+            },
+            'O': { 
+                'mouthOpen': 0.5,
+                'mouthPucker': 0.4,
+                'jawOpen': 0.15 // REDUCED jaw movement
+            },
+            'U': { 
+                'mouthOpen': 0.4,
+                'mouthPucker': 0.5,
+                'jawOpen': 0.1 // REDUCED jaw movement
+            }
         };
         
         const morphTargets = visemeToMorphs[visemeKey] || visemeToMorphs['sil'];
        
-       const allMouthMorphs = [
-           'mouthOpen', 'mouthClose', 'mouthPressLeft', 'mouthPressRight', 'mouthPucker', 
-           'mouthSmileLeft', 'mouthSmileRight', 'mouthLowerDownLeft', 'mouthLowerDownRight', 
-           'mouthUpperUpLeft', 'mouthUpperUpRight', 'mouthStretchLeft', 'mouthStretchRight', 'jawOpen'
-       ];
+        // Define all mouth morphs for proper cleanup
+        const allMouthMorphs = [
+            'mouthOpen', 'mouthClose', 'mouthPressLeft', 'mouthPressRight', 'mouthPucker', 
+            'mouthSmileLeft', 'mouthSmileRight', 'mouthLowerDownLeft', 'mouthLowerDownRight', 
+            'mouthUpperUpLeft', 'mouthUpperUpRight', 'mouthStretchLeft', 'mouthStretchRight', 'jawOpen'
+        ];
        
-       // Reset all mouth morphs first
-       allMouthMorphs.forEach(morph => {
-           if (!morphTargets[morph]) {
-               this.setMorphTarget(morph, 0, 0.15);
-           }
-       });
+        // SMOOTHER: Reset only non-active morphs
+        allMouthMorphs.forEach(morph => {
+            if (!morphTargets[morph]) {
+                this.setMorphTarget(morph, 0, 0.2); // Slower reset
+            }
+        });
        
-       // Apply new viseme morphs
-       Object.entries(morphTargets).forEach(([morph, baseValue]) => {
-           const finalValue = baseValue * intensity * this.data.visemeIntensity;
-           this.setMorphTarget(morph, finalValue, 0.1);
-       });
+        // Apply new viseme morphs with proper intensity scaling
+        Object.entries(morphTargets).forEach(([morph, baseValue]) => {
+            const finalValue = baseValue * intensity * this.data.visemeIntensity;
+            this.setMorphTarget(morph, finalValue, 0.15); // Smoother application
+        });
        
-       // Also apply legacy viseme if available
-       const legacyViseme = `viseme_${visemeKey}`;
-       this.setMorphTarget(legacyViseme, intensity * this.data.visemeIntensity, 0.1);
+        // REMOVED: Legacy viseme application to avoid conflicts
+        // The direct morph target approach is more accurate
        
-       if (this.data.debug && Math.random() < 0.1) {
-           console.log(`Applied viseme ${visemeKey} with intensity ${intensity.toFixed(2)}`);
-       }
-   },
+        if (this.data.debug && Math.random() < 0.05) { // Reduced debug frequency
+            console.log(`Applied viseme ${visemeKey} with intensity ${intensity.toFixed(2)}`);
+        }
+    },
 
-   updateVisemeForTime(currentTime, mouthCues) {
-       if (!mouthCues || !mouthCues.length || !this.data.enableLipSync) return;
-       
-       let activeViseme = null;
-       let nextViseme = null;
-       let intensity = 0;
-       
-       for (let i = 0; i < mouthCues.length; i++) {
-           const cue = mouthCues[i];
-           const start = parseFloat(cue.start);
-           const end = parseFloat(cue.end);
+    // IMPROVED: Better timing synchronization like DTalk
+    updateVisemeForTime(currentTime, mouthCues) {
+        if (!mouthCues || !mouthCues.length || !this.data.enableLipSync) return;
+        
+        let activeViseme = null;
+        let intensity = 0;
+        
+        // Find the current viseme with better timing logic
+        for (let i = 0; i < mouthCues.length; i++) {
+            const cue = mouthCues[i];
+            const start = parseFloat(cue.start);
+            const end = parseFloat(cue.end);
+            
+            // Use DTalk-style timing with small buffer
+            if (currentTime >= (start - 0.01) && currentTime <= (end + 0.01)) {
+                const duration = end - start;
+                const progress = Math.max(0, Math.min(1, (currentTime - start) / duration));
+                
+                // Use smoother intensity curve like DTalk
+                intensity = Math.sin(progress * Math.PI) * 0.8 + 0.2; // Always some movement
+                activeViseme = cue.value;
+                break;
+            }
+        }
+        
+        // Apply the viseme or fall back to neutral
+        if (activeViseme) {
+            this.applyVisemeWithIntensity(activeViseme, intensity);
+        } else {
+            this.applyVisemeWithIntensity('sil', 0.1); // Subtle neutral mouth
+        }
+    },
+
+    // ENHANCED: Better lipsync handling like DTalk
+    handleLipsync(lipsyncData, audio) {
+        if (!this.data.enableLipSync) {
+            console.warn("Lip sync is disabled");
+            return;
+        }
+        
+        console.log("=== STARTING LIPSYNC ===");
+        console.log("Lipsync data:", lipsyncData);
+        
+        this.resetLipSync();
+        this.currentAudio = audio;
+        
+        if (lipsyncData.mouthCues && lipsyncData.mouthCues.length > 0) {
+            // Process and validate cues like DTalk does
+            this.lipsyncQueue = [...lipsyncData.mouthCues]
+                .filter(cue => {
+                    const start = parseFloat(cue.start);
+                    const end = parseFloat(cue.end);
+                    return !isNaN(start) && !isNaN(end) && cue.value && (end - start) > 0.01;
+                })
+                .sort((a, b) => a.start - b.start);
            
-           if (currentTime >= start && currentTime <= end) {
-               const duration = end - start;
-               const progress = (currentTime - start) / duration;
-               intensity = Math.sin(progress * Math.PI) * 0.9 + 0.1;
-               activeViseme = cue.value;
-               break;
-           } else if (currentTime < start) {
-               nextViseme = cue;
-               break;
-           }
-       }
-       
-       if (!activeViseme && nextViseme) {
-           const timeToNext = nextViseme.start - currentTime;
-           if (timeToNext < 0.15) {
-               activeViseme = 'sil';
-               intensity = 0.2 * (1 - timeToNext / 0.15);
-           }
-       }
-       
-       if (activeViseme) {
-           this.applyVisemeWithIntensity(activeViseme, intensity);
-       } else {
-           this.applyVisemeWithIntensity('sil', 0.1);
-       }
-   },
-
-   handleLipsync(lipsyncData, audio) {
-       if (!this.data.enableLipSync) {
-           console.warn("Lip sync is disabled");
-           return;
-       }
-       
-       console.log("=== STARTING LIPSYNC ===");
-       console.log("Lipsync data:", lipsyncData);
-       
-       this.resetLipSync();
-       this.currentAudio = audio;
-       
-       if (lipsyncData.mouthCues && lipsyncData.mouthCues.length > 0) {
-           this.lipsyncQueue = [...lipsyncData.mouthCues]
-               .filter(cue => !isNaN(cue.start) && !isNaN(cue.end) && cue.value)
-               .sort((a, b) => a.start - b.start);
+            console.log(`Processed ${this.lipsyncQueue.length} valid mouth cues`);
+            console.log("Sample cues:", this.lipsyncQueue.slice(0, 5));
            
-           console.log(`Processed ${this.lipsyncQueue.length} valid mouth cues`);
-           console.log("Sample cues:", this.lipsyncQueue.slice(0, 5));
+            // Set subtle base mouth state like DTalk
+            this.setMorphTarget('mouthOpen', 0.1, 0.3);
            
-           // Set base mouth state
-           this.setMorphTarget('mouthOpen', 0.15, 0.3);
-           
-           if (audio) {
-               // Remove any existing listener
-               if (this._timeUpdateHandler) {
-                   audio.removeEventListener('timeupdate', this._timeUpdateHandler);
-               }
+            if (audio) {
+                // Remove any existing listener
+                if (this._timeUpdateHandler) {
+                    audio.removeEventListener('timeupdate', this._timeUpdateHandler);
+                }
                
-               // Create new time update handler
-               this._timeUpdateHandler = () => {
-                   this.updateVisemeForTime(audio.currentTime, this.lipsyncQueue);
-               };
+                // Create new time update handler with better timing
+                this._timeUpdateHandler = () => {
+                    this.updateVisemeForTime(audio.currentTime, this.lipsyncQueue);
+                };
                
-               // Add event listeners
-               audio.addEventListener('timeupdate', this._timeUpdateHandler);
+                // Add event listeners
+                audio.addEventListener('timeupdate', this._timeUpdateHandler);
                
-               // Use requestAnimationFrame for more accurate timing
-               const rafHandler = () => {
-                   if (!audio.paused && !audio.ended && this.currentAudio === audio) {
-                       this.updateVisemeForTime(audio.currentTime, this.lipsyncQueue);
-                       this._rafId = requestAnimationFrame(rafHandler);
-                   }
-               };
+                // Use DTalk-style RAF for smoother timing
+                const rafHandler = () => {
+                    if (!audio.paused && !audio.ended && this.currentAudio === audio) {
+                        this.updateVisemeForTime(audio.currentTime, this.lipsyncQueue);
+                        this._rafId = requestAnimationFrame(rafHandler);
+                    }
+                };
                
-               audio.addEventListener('play', () => {
-                   console.log("Lip sync animation started");
-                   this._rafId = requestAnimationFrame(rafHandler);
-               });
+                audio.addEventListener('play', () => {
+                    console.log("Lip sync animation started");
+                    this._rafId = requestAnimationFrame(rafHandler);
+                });
                
-               audio.addEventListener('pause', () => {
-                   if (this._rafId) {
-                       cancelAnimationFrame(this._rafId);
-                       this._rafId = null;
-                   }
-               });
+                audio.addEventListener('pause', () => {
+                    if (this._rafId) {
+                        cancelAnimationFrame(this._rafId);
+                        this._rafId = null;
+                    }
+                });
                
-               audio.addEventListener('ended', () => {
-                   if (this._rafId) {
-                       cancelAnimationFrame(this._rafId);
-                       this._rafId = null;
-                   }
-                   console.log("Lip sync animation ended");
-               });
-           }
-       } else {
-           console.warn("No mouth cues found in lipsync data");
-           this.setMorphTarget('mouthOpen', 0.2, 0.3);
-       }
-   },
+                audio.addEventListener('ended', () => {
+                    if (this._rafId) {
+                        cancelAnimationFrame(this._rafId);
+                        this._rafId = null;
+                    }
+                    console.log("Lip sync animation ended");
+                    // Smooth transition back to default
+                    setTimeout(() => this.resetLipSync(), 200);
+                });
+            }
+        } else {
+            console.warn("No mouth cues found in lipsync data");
+            this.setMorphTarget('mouthOpen', 0.15, 0.3);
+        }
+    },
 
-   resetLipSync() {
-       console.log("Resetting lip sync");
+    resetLipSync() {
+        console.log("Resetting lip sync");
        
-       this.lipsyncQueue = [];
-       this.visemeState = null;
-       this.lastVisemeTime = 0;
+        this.lipsyncQueue = [];
+        this.visemeState = null;
+        this.lastVisemeTime = 0;
        
-       // Clean up audio listeners
-       if (this.currentAudio && this._timeUpdateHandler) {
-           this.currentAudio.removeEventListener('timeupdate', this._timeUpdateHandler);
-           this._timeUpdateHandler = null;
-       }
+        // Clean up audio listeners
+        if (this.currentAudio && this._timeUpdateHandler) {
+            this.currentAudio.removeEventListener('timeupdate', this._timeUpdateHandler);
+            this._timeUpdateHandler = null;
+        }
        
-       // Clean up RAF
-       if (this._rafId) {
-           cancelAnimationFrame(this._rafId);
-           this._rafId = null;
-       }
+        // Clean up RAF
+        if (this._rafId) {
+            cancelAnimationFrame(this._rafId);
+            this._rafId = null;
+        }
        
-       this.currentAudio = null;
+        this.currentAudio = null;
        
-       // Reset mouth morphs
-       const mouthMorphs = [
-           'mouthOpen', 'mouthClose', 'mouthPressLeft', 'mouthPressRight', 'mouthPucker',
-           'mouthSmileLeft', 'mouthSmileRight', 'mouthLowerDownLeft', 'mouthLowerDownRight',
-           'mouthUpperUpLeft', 'mouthUpperUpRight', 'mouthStretchLeft', 'mouthStretchRight', 'jawOpen'
-       ];
+        // Smooth reset of mouth morphs like DTalk
+        const mouthMorphs = [
+            'mouthOpen', 'mouthClose', 'mouthPressLeft', 'mouthPressRight', 'mouthPucker',
+            'mouthSmileLeft', 'mouthSmileRight', 'mouthLowerDownLeft', 'mouthLowerDownRight',
+            'mouthUpperUpLeft', 'mouthUpperUpRight', 'mouthStretchLeft', 'mouthStretchRight', 'jawOpen'
+        ];
        
-       mouthMorphs.forEach(morph => {
-           this.setMorphTarget(morph, 0, 0.5);
-       });
+        mouthMorphs.forEach(morph => {
+            this.setMorphTarget(morph, 0, 0.3); // Slower, smoother reset
+        });
        
-       // Reset viseme morphs
-       Object.values(VISEMES).forEach(viseme => {
-           this.setMorphTarget(viseme, 0, 0.5);
-       });
+        // Reset viseme morphs
+        Object.values(VISEMES).forEach(viseme => {
+            this.setMorphTarget(viseme, 0, 0.3);
+        });
        
-       // Return to default expression
-       setTimeout(() => {
-           this.setExpression(this.data.defaultExpression);
-       }, 500);
-   },
+        // Return to default expression smoothly
+        setTimeout(() => {
+            this.setExpression(this.data.defaultExpression);
+        }, 300);
+    },
 
-   resetViseme() {
-       Object.values(VISEMES).forEach(viseme => {
-           this.setMorphTarget(viseme, 0, 0.15);
-       });
-       this.setMorphTarget('mouthOpen', 0, 0.15);
-       this.visemeState = null;
-   },
+    resetViseme() {
+        Object.values(VISEMES).forEach(viseme => {
+            this.setMorphTarget(viseme, 0, 0.2);
+        });
+        this.setMorphTarget('mouthOpen', 0, 0.2);
+        this.visemeState = null;
+    },
 
-   resetAllMorphTargets() {
-       if (!this.morphTargets || Object.keys(this.morphTargets).length === 0) return;
+    resetAllMorphTargets() {
+        if (!this.morphTargets || Object.keys(this.morphTargets).length === 0) return;
        
-       this.activeMorphs.forEach(target => {
-           this.setMorphTarget(target, 0, 0.5);
-       });
-       this.activeMorphs.clear();
-   },
+        this.activeMorphs.forEach(target => {
+            this.setMorphTarget(target, 0, 0.3);
+        });
+        this.activeMorphs.clear();
+    },
 
-   setBlinkState(isBlinking) {
-       this.blinkState = isBlinking;
-       const blinkSpeed = 0.5;
-       this.setMorphTarget('eyeBlinkLeft', isBlinking ? 1 : 0, blinkSpeed);
-       this.setMorphTarget('eyeBlinkRight', isBlinking ? 1 : 0, blinkSpeed);
-   },
+    setBlinkState(isBlinking) {
+        this.blinkState = isBlinking;
+        const blinkSpeed = 0.8; // Faster blink like DTalk
+        this.setMorphTarget('eyeBlinkLeft', isBlinking ? 1 : 0, blinkSpeed);
+        this.setMorphTarget('eyeBlinkRight', isBlinking ? 1 : 0, blinkSpeed);
+    },
 
-   blink() {
-       if (!this.morphTargets || Object.keys(this.morphTargets).length === 0) return;
+    blink() {
+        if (!this.morphTargets || Object.keys(this.morphTargets).length === 0) return;
        
-       const now = performance.now();
-       if (now - this.lastBlinkTime < 1000) return;
+        const now = performance.now();
+        if (now - this.lastBlinkTime < 1000) return;
        
-       this.setBlinkState(true);
-       this.lastBlinkTime = now;
+        this.setBlinkState(true);
+        this.lastBlinkTime = now;
        
-       setTimeout(() => {
-           this.setBlinkState(false);
-       }, this.data.blinkDuration);
-   },
+        setTimeout(() => {
+            this.setBlinkState(false);
+        }, this.data.blinkDuration);
+    },
 
-   startBlinking() {
-       const scheduleNextBlink = () => {
-           const randomDelay = Math.random() * 3000 + 2000;
-           setTimeout(() => {
-               this.blink();
-               scheduleNextBlink();
-           }, randomDelay);
-       };
+    startBlinking() {
+        const scheduleNextBlink = () => {
+            const randomDelay = Math.random() * 4000 + 2000; // 2-6 seconds like DTalk
+            setTimeout(() => {
+                this.blink();
+                scheduleNextBlink();
+            }, randomDelay);
+        };
        
-       scheduleNextBlink();
-   },
+        scheduleNextBlink();
+    },
 
-   setupMorphTargets(model) {
-       this.morphTargets = {};
-       let foundMorphs = false;
+    setupMorphTargets(model) {
+        this.morphTargets = {};
+        let foundMorphs = false;
        
-       model.traverse((node) => {
-           if (node.morphTargetDictionary && node.morphTargetInfluences) {
-               foundMorphs = true;
-               this.morphTargets[node.uuid] = {
-                   node,
-                   dictionary: node.morphTargetDictionary,
-                   influences: node.morphTargetInfluences
-               };
+        model.traverse((node) => {
+            if (node.morphTargetDictionary && node.morphTargetInfluences) {
+                foundMorphs = true;
+                this.morphTargets[node.uuid] = {
+                    node,
+                    dictionary: node.morphTargetDictionary,
+                    influences: node.morphTargetInfluences
+                };
 
-               if (this.data.debug) {
-                   console.log("Found morph targets on node:", {
-                       name: node.name,
-                       morphs: Object.keys(node.morphTargetDictionary)
-                   });
-               }
-           }
-       });
+                if (this.data.debug) {
+                    console.log("Found morph targets on node:", {
+                        name: node.name,
+                        morphs: Object.keys(node.morphTargetDictionary)
+                    });
+                }
+            }
+        });
 
-       if (!foundMorphs) {
-           if (this.data.debug) {
-               console.warn("No morph targets found in the model");
-           }
-       } else {
-           console.log("Morph targets initialized successfully");
-           this.setExpression(this.data.facialExpression || this.data.defaultExpression);
-       }
-   },
+        if (!foundMorphs) {
+            if (this.data.debug) {
+                console.warn("No morph targets found in the model");
+            }
+        } else {
+            console.log("Morph targets initialized successfully");
+            this.setExpression(this.data.facialExpression || this.data.defaultExpression);
+        }
+    },
 
-   update(oldData) {
-       if (oldData.facialExpression !== this.data.facialExpression) {
-           console.log(`Facial expression changed: ${oldData.facialExpression} → ${this.data.facialExpression}`);
-           this.setExpression(this.data.facialExpression);
-       }
-   },
+    update(oldData) {
+        if (oldData.facialExpression !== this.data.facialExpression) {
+            console.log(`Facial expression changed: ${oldData.facialExpression} → ${this.data.facialExpression}`);
+            this.setExpression(this.data.facialExpression);
+        }
+    },
 
-   tick() {
-       // Main update loop - this runs every frame
-       if (this.currentAudio && this.lipsyncQueue.length && !this.currentAudio.paused) {
-           this.updateVisemeForTime(this.currentAudio.currentTime, this.lipsyncQueue);
-       }
-   },
+    tick() {
+        // Main update loop - this runs every frame
+        if (this.currentAudio && this.lipsyncQueue.length && !this.currentAudio.paused) {
+            this.updateVisemeForTime(this.currentAudio.currentTime, this.lipsyncQueue);
+        }
+    },
 
-   remove() {
-       if (this.blinkInterval) {
-           clearInterval(this.blinkInterval);
-       }
+    remove() {
+        if (this.blinkInterval) {
+            clearInterval(this.blinkInterval);
+        }
        
-       if (this.morphCheckInterval) {
-           clearInterval(this.morphCheckInterval);
-       }
+        if (this.morphCheckInterval) {
+            clearInterval(this.morphCheckInterval);
+        }
        
-       if (this._rafId) {
-           cancelAnimationFrame(this._rafId);
-       }
+        if (this._rafId) {
+            cancelAnimationFrame(this._rafId);
+        }
        
-       this.resetAllMorphTargets();
-       this.resetLipSync();
-       delete window._dtalkFacialDebug;
-   }
+        this.resetAllMorphTargets();
+        this.resetLipSync();
+        delete window._dtalkFacialDebug;
+    }
 });
-  // Export for use in other components
-  if (typeof AFRAME !== 'undefined') {
-      AFRAME.MORPH_TARGETS = MORPH_TARGETS;
-      AFRAME.FACIAL_EXPRESSIONS = FACIAL_EXPRESSIONS;
-      AFRAME.VISEMES = VISEMES;
-  }
+
+// Export for use in other components
+if (typeof AFRAME !== 'undefined') {
+    AFRAME.MORPH_TARGETS = MORPH_TARGETS;
+    AFRAME.FACIAL_EXPRESSIONS = FACIAL_EXPRESSIONS;
+    AFRAME.VISEMES = VISEMES;
+}
