@@ -1,10 +1,9 @@
-
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { debounce } from 'lodash';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import "./style/style.css"
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
-import { FaMicrophone, FaPaperPlane, FaVolumeUp, FaVolumeMute, FaCog } from 'react-icons/fa';
+import { FaMicrophone, FaPaperPlane, FaVolumeUp, FaVolumeMute } from 'react-icons/fa';
 import { getMessagesFromStorage, saveMessagesToStorage } from './chatstorage';
 import { sendToDtalk, sendAudioToDtalk } from "./dtalk-api"
 
@@ -20,7 +19,7 @@ const ChatComponent = ({ onClose }) => {
         animation: 'Idle',
         facialExpression: 'default'
     });
-    const [showSettings, setShowSettings] = useState(false);
+    // Removed showSettings state
     const textareaRef = useRef(null);
     const messagesEndRef = useRef(null);
     const speechSynthesis = window.speechSynthesis;
@@ -331,15 +330,9 @@ const ChatComponent = ({ onClose }) => {
     return (
         <div className="card chat-window">
             <div className="card-header">
-                AI TA
+                DT Chat
                 <div className="header-buttons">
-                    <button 
-                        className="settings-btn"
-                        onClick={() => setShowSettings(true)}
-                        aria-label="Settings"
-                    >
-                        <FaCog />
-                    </button>
+                    {/* Settings button removed */}
                     <button className="close-btn" onClick={onClose} aria-label="Close">&times;</button>
                 </div>
             </div>
@@ -409,69 +402,7 @@ const ChatComponent = ({ onClose }) => {
                     </div>
                 </div>
             </div>
-
-            {showSettings && (
-                <div className="settings-modal">
-                    <div className="settings-content">
-                        <h3>API Settings</h3>
-                        <form onSubmit={async (e) => {
-                            e.preventDefault();
-                            try {
-                                const formData = new FormData(e.target);
-                                await fetch('http://localhost:3000/settings', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json'
-                                    },
-                                    body: JSON.stringify({
-                                        elevenLabsApiKey: formData.get('elevenLabsKey'),
-                                        elevenLabsVoiceId: formData.get('voiceId'),
-                                        elevenLabsModelId: formData.get('modelId')
-                                    })
-                                });
-                                setShowSettings(false);
-                            } catch (error) {
-                                setError('Failed to update settings');
-                            }
-                        }}>
-                            <div className="form-group">
-                                <label>ElevenLabs API Key</label>
-                                <input
-                                    type="password"
-                                    name="elevenLabsKey"
-                                    className="form-control"
-                                />
-                            </div>
-                            <div className="form-group">
-                                <label>Voice ID</label>
-                                <input
-                                    type="text"
-                                    name="voiceId"
-                                    className="form-control"
-                                />
-                            </div>
-                            <div className="form-group">
-                                <label>Model ID</label>
-                                <input
-                                    type="text"
-                                    name="modelId"
-                                    className="form-control"
-                                    placeholder="eleven_multilingual_v1"
-                                />
-                            </div>
-                            <button type="submit" className="btn btn-primary">
-                                Save Settings
-                            </button>
-                        </form>
-                        <button 
-                            className="close-btn" 
-                            onClick={() => setShowSettings(false)}
-                        >
-                            &times;
-                        </button>
-                    </div>
-                </div>
-            )}
+            {/* Settings modal completely removed */}
         </div>
     );
 };
