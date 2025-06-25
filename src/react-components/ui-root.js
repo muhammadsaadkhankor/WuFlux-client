@@ -1684,7 +1684,7 @@ class UIRoot extends Component {
                     {
                     <ToolbarButton
                     icon={<AI_TA_icon />}
-                    label={<FormattedMessage id="toolbar.doctor" defaultMessage="DT" />}
+                    label={<FormattedMessage id="toolbar.doctor" defaultMessage="DT Chat" />}
                     onClick={() => this.setState({ showHealthChatMenu: true })}
                     />
                   }
