@@ -23,7 +23,7 @@ const parser = z.object({
 class LocalLlamaChain {
   constructor() {
     this.apiKey = process.env.OPENAI_API_KEY || '';
-    this.baseUrl = process.env.API_BASE_URL || 'https://haptic.zapaura.com';
+    this.baseUrl = process.env.API_BASE_URL || 'https://research.zapaura.com/';
   }
 
   async generateResponse(question) {
