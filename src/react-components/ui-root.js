@@ -14,7 +14,6 @@ import styles from "../assets/stylesheets/ui-root.scss";
 import styleUtils from "./styles/style-utils.scss";
 import { ReactAudioContext } from "./wrap-with-audio";
 import { DTalkAvatarButton } from "./ChangeDTAvatar"
-import { AuthContext } from './auth/AuthContext';
 
 
 
@@ -1695,8 +1694,7 @@ class UIRoot extends Component {
                     />
                   }
 
-                  
-                    {this.state.entered && !this.state.dialog && configs.isAdmin() && (
+                  {this.state.entered && !this.state.dialog && configs.isAdmin() && (
                       <DTalkAvatarButton 
                         onAvatarChange={(avatar) => {
                           console.log("DTalk avatar changed to:", avatar);
@@ -1708,7 +1706,6 @@ class UIRoot extends Component {
                         }} 
                       />
                     )}
-
 
                     {entered && isMobileVR && (
                       <ToolbarButton
