@@ -13,6 +13,11 @@ import { canShare } from "../utils/share";
 import styles from "../assets/stylesheets/ui-root.scss";
 import styleUtils from "./styles/style-utils.scss";
 import { ReactAudioContext } from "./wrap-with-audio";
+import { DTalkAvatarButton } from "./ChangeDTAvatar"
+import { AuthContext } from './auth/AuthContext';
+
+
+
 import {
   pushHistoryState,
   clearHistoryState,
@@ -30,7 +35,6 @@ import ProfileEntryPanel from "./profile-entry-panel";
 import MediaBrowserContainer from "./media-browser";
 
 import ChatComponent from "./AI_TA/AI_TA.js";
-
 import EntryStartPanel from "./entry-start-panel.js";
 import AvatarEditor from "./avatar-editor";
 import PreferencesScreen from "./preferences-screen.js";
@@ -1460,6 +1464,7 @@ class UIRoot extends Component {
                         }}
                       />
                     )}
+                    
                     {this.state.sidebarId !== "chat" && this.props.hub && (
                       <PresenceLog
                         preset={"InRoom"}
@@ -1681,6 +1686,7 @@ class UIRoot extends Component {
                       }}
                     />
                     )}
+
                     {
                     <ToolbarButton
                     icon={<AI_TA_icon />}
@@ -1688,6 +1694,22 @@ class UIRoot extends Component {
                     onClick={() => this.setState({ showHealthChatMenu: true })}
                     />
                   }
+
+                  
+                    {this.state.entered && !this.state.dialog && configs.isAdmin() && (
+                      <DTalkAvatarButton 
+                        onAvatarChange={(avatar) => {
+                          console.log("DTalk avatar changed to:", avatar);
+                          this.props.store.update({
+                            preferences: {
+                              dtalkAvatar: avatar.id
+                            }
+                          }); 
+                        }} 
+                      />
+                    )}
+
+
                     {entered && isMobileVR && (
                       <ToolbarButton
                         className={styleUtils.hideLg}
