@@ -1,0 +1,154 @@
+/* Modal positioning fix - ensure it's centered on screen */
+.dtalk-avatar-modal {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 9999 !important;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* Modal backdrop */
+.dtalk-avatar-modal-backdrop {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: rgba(0, 0, 0, 0.5) !important;
+  z-index: 9998 !important;
+}
+
+/* Content styles */
+.dtalk-avatar-content {
+  min-width: 450px;
+  max-width: 90vw;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.dtalk-avatar-description {
+  margin-bottom: 20px;
+  color: #666;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.dtalk-avatar-upload {
+  margin: 20px 0;
+}
+
+.file-upload-area {
+  position: relative;
+  margin-bottom: 15px;
+}
+
+.file-input {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+}
+
+.file-upload-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  border: 2px dashed #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #fafafa;
+  min-height: 120px;
+}
+
+.file-upload-label:hover {
+  border-color: #007acc;
+  background: #f0f8ff;
+}
+
+.upload-icon {
+  font-size: 48px;
+  margin-bottom: 10px;
+}
+
+.file-upload-label span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  text-align: center;
+}
+
+.selected-file-info {
+  background: #e8f5e8;
+  padding: 15px;
+  border-radius: 6px;
+  border-left: 4px solid #4caf50;
+}
+
+.selected-file-info p {
+  margin: 5px 0;
+  font-size: 13px;
+  color: #2e7d32;
+}
+
+.dtalk-avatar-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+}
+
+/* Loading state */
+.dtalk-avatar-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .dtalk-avatar-content {
+    min-width: 320px;
+    max-width: 95vw;
+  }
+  
+  .file-upload-label {
+    padding: 20px 15px;
+    min-height: 100px;
+  }
+  
+  .upload-icon {
+    font-size: 36px;
+  }
+  
+  .dtalk-avatar-modal {
+    max-height: 95vh !important;
+  }
+}
+
+/* Additional fixes for common modal positioning issues */
+.modal-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(0, 0, 0, 0.5) !important;
+  z-index: 9999 !important;
+}
+
+.modal-container {
+  position: relative !important;
+  max-height: 90vh !important;
+  overflow-y: auto !important;
+  margin: 20px !important;
+}
