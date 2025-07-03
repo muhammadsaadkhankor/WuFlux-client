@@ -15,8 +15,6 @@ import styleUtils from "./styles/style-utils.scss";
 import { ReactAudioContext } from "./wrap-with-audio";
 import { DTalkAvatarButton } from "./ChangeDTAvatar"
 
-
-
 import {
   pushHistoryState,
   clearHistoryState,
