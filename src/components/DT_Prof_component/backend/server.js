@@ -531,70 +531,113 @@ const formatLipsyncForHubs = (message) => {
 };
 
 // IMPROVED: Better emotion detection that matches DTalk's system
+// Replace the determineEmotion function in server.js (around line 524) with this enhanced version:
 const determineEmotion = (text) => {
   const textLower = text.toLowerCase();
   
-  console.log(`Analyzing text for emotions: "${text.substring(0, 50)}..."`);
+  console.log(`=== ENHANCED EMOTION ANALYSIS ===`);
+  console.log(`Analyzing text: "${text.substring(0, 100)}..."`);
   
-  // More comprehensive emotion detection
-  if (textLower.includes('sad') || textLower.includes('sorry') || 
-      textLower.includes('regret') || textLower.includes('disappointed') ||
-      textLower.includes('unfortunate') || textLower.includes('fail') ||
-      textLower.includes('upset') || textLower.includes('down') ||
-      textLower.includes('cry') || textLower.includes('tear')) {
-    console.log("Detected SAD emotion");
+  // ANGRY emotions - Enhanced detection with more triggers
+  if (textLower.includes('angry') || textLower.includes('mad') || 
+      textLower.includes('frustrat') || textLower.includes('annoyed') ||
+      textLower.includes('furious') || textLower.includes('rage') ||
+      textLower.includes('irritat') || textLower.includes('pissed') ||
+      textLower.includes('outrage') || textLower.includes('livid') ||
+      textLower.includes('infuriat') || textLower.includes('aggravat') ||
+      textLower.includes('be angry') || textLower.includes('get angry') ||
+      textLower.includes('feel angry') || textLower.includes('show anger') ||
+      textLower.includes('express anger') || textLower.includes('demonstrate anger') ||
+      textLower.includes('act angry') || textLower.includes('look angry') ||
+      textLower.includes('seem angry') || textLower.includes('appear angry')) {
+    console.log("✓ DETECTED: ANGRY emotion - Animation: Angry, Expression: angry");
+    return {
+      animation: 'Angry',
+      facialExpression: 'angry'
+    };
+  }
+  
+  // SAD emotions - Enhanced detection
+  else if (textLower.includes('sad') || textLower.includes('sorry') || 
+           textLower.includes('regret') || textLower.includes('disappointed') ||
+           textLower.includes('unfortunate') || textLower.includes('fail') ||
+           textLower.includes('upset') || textLower.includes('down') ||
+           textLower.includes('cry') || textLower.includes('tear') ||
+           textLower.includes('depress') || textLower.includes('melancholy') ||
+           textLower.includes('be sad') || textLower.includes('feel sad') ||
+           textLower.includes('show sadness') || textLower.includes('express sadness') ||
+           textLower.includes('act sad') || textLower.includes('look sad') ||
+           textLower.includes('seem sad') || textLower.includes('appear sad')) {
+    console.log("✓ DETECTED: SAD emotion - Animation: SadIdle, Expression: sad");
     return {
       animation: 'SadIdle',
       facialExpression: 'sad'
     };
-  } 
-  // Happy emotions  
+  }
+  
+  // HAPPY emotions - Enhanced detection
   else if (textLower.includes('happy') || textLower.includes('great') || 
            textLower.includes('excellent') || textLower.includes('excited') ||
            textLower.includes('wonderful') || textLower.includes('perfect') ||
            textLower.includes('amazing') || textLower.includes('fantastic') ||
            textLower.includes('joy') || textLower.includes('glad') ||
            textLower.includes('smile') || textLower.includes('laugh') ||
-           textLower.includes('cheer') || textLower.includes('delighted')) {
-    console.log("Detected HAPPY emotion");
+           textLower.includes('cheer') || textLower.includes('delighted') ||
+           textLower.includes('be happy') || textLower.includes('feel happy') ||
+           textLower.includes('show happiness') || textLower.includes('express joy') ||
+           textLower.includes('act happy') || textLower.includes('look happy') ||
+           textLower.includes('seem happy') || textLower.includes('appear happy')) {
+    console.log("✓ DETECTED: HAPPY emotion - Animation: HappyIdle, Expression: smile");
     return {
       animation: 'HappyIdle', 
       facialExpression: 'smile'
     };
-  } 
-  // Surprised emotions
+  }
+  
+  // SURPRISED emotions - Enhanced detection
   else if (textLower.includes('surprised') || textLower.includes('wow') || 
            textLower.includes('incredible') || textLower.includes('unbelievable') ||
            textLower.includes('shock') || textLower.includes('amaze') ||
-           textLower.includes('astonish') || textLower.includes('whoa')) {
-    console.log("Detected SURPRISED emotion");
+           textLower.includes('astonish') || textLower.includes('whoa') ||
+           textLower.includes('omg') || textLower.includes('unreal') ||
+           textLower.includes('be surprised') || textLower.includes('feel surprised') ||
+           textLower.includes('show surprise') || textLower.includes('express surprise') ||
+           textLower.includes('act surprised') || textLower.includes('look surprised') ||
+           textLower.includes('seem surprised') || textLower.includes('appear surprised')) {
+    console.log("✓ DETECTED: SURPRISED emotion - Animation: Surprised, Expression: surprised");
     return {
       animation: 'Surprised',
       facialExpression: 'surprised'
     };
-  } 
-  // Angry emotions
-  else if (textLower.includes('angry') || textLower.includes('mad') || 
-           textLower.includes('frustrat') || textLower.includes('annoyed') ||
-           textLower.includes('furious') || textLower.includes('rage') ||
-           textLower.includes('irritat') || textLower.includes('pissed')) {
-    console.log("Detected ANGRY emotion");
-    return {
-      animation: 'Angry',
-      facialExpression: 'angry'
-    };
-  } 
-  // Thoughtful emotions
+  }
+  
+  // THOUGHTFUL emotions - Enhanced detection
   else if (textLower.includes('think') || textLower.includes('consider') ||
            textLower.includes('ponder') || textLower.includes('reflect') ||
-           textLower.includes('wonder') || textLower.includes('contemplate')) {
-    console.log("Detected THOUGHTFUL emotion");
+           textLower.includes('wonder') || textLower.includes('contemplate') ||
+           textLower.includes('analyze') || textLower.includes('examine') ||
+           textLower.includes('be thoughtful') || textLower.includes('show thought') ||
+           textLower.includes('act thoughtful') || textLower.includes('look thoughtful')) {
+    console.log("✓ DETECTED: THOUGHTFUL emotion - Animation: ThoughtfulHeadShake, Expression: default");
     return {
       animation: 'ThoughtfulHeadShake',
       facialExpression: 'default'
     };
-  } 
-  // Default talking animations based on text length
+  }
+  
+  // DEFEATED emotions - Enhanced detection  
+  else if (textLower.includes('defeated') || textLower.includes('lose') ||
+           textLower.includes('lost') || textLower.includes('failure') ||
+           textLower.includes('give up') || textLower.includes('surrender') ||
+           textLower.includes('hopeless') || textLower.includes('discouraged')) {
+    console.log("✓ DETECTED: DEFEATED emotion - Animation: Defeated, Expression: sad");
+    return {
+      animation: 'Defeated',
+      facialExpression: 'sad'
+    };
+  }
+  
+  // DEFAULT talking animations based on text length
   else {
     const wordCount = text.split(' ').length;
     let animation;
@@ -607,14 +650,13 @@ const determineEmotion = (text) => {
       animation = 'TalkingThree';
     }
     
-    console.log(`Detected NEUTRAL emotion with animation: ${animation}`);
+    console.log(`✓ DETECTED: NEUTRAL emotion - Animation: ${animation} (${wordCount} words), Expression: default`);
     return {
       animation: animation,
       facialExpression: 'default'
     };
   }
 };
-
 
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
