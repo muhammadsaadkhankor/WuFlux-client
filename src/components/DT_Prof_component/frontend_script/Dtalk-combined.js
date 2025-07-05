@@ -3412,15 +3412,16 @@ AFRAME.registerComponent("dtalk-skeleton-debug", {
     //     this.playAnimation(this.data.animation);
     //   }
     // },
-update(oldData) {
-    // Remove the force Idle animation - allow proper animation changes
+
+    update(oldData) {
+    // Remove the force Idle animation
     if (oldData.animation !== this.data.animation && this.data.animation) {
-      if (this.data.debug) {
-        console.log(`[dtalk-hub-animation] Animation changed: ${oldData.animation} → ${this.data.animation}`);
-      }
-      this.playAnimation(this.data.animation);
+        if (this.data.debug) {
+            console.log(`[dtalk-hub-animation] Animation changed: ${oldData.animation} → ${this.data.animation}`);
+        }
+        this.playAnimation(this.data.animation);
     }
-  },
+},
     
     findAnimation(animName) {
       if (!this.animations || !animName) return null;
@@ -3735,134 +3736,148 @@ update(oldData) {
       return retargeted;
     },
     
-   playAnimation(animName) {
-    // REMOVE THE FORCED IDLE - This was the main problem!
-    // animName = "Idle"; // ← DELETE THIS LINE!
-    
-    if (!this.mixer || !this.animations) {
-      if (this.data.debug) {
-        console.warn("[dtalk-hub-animation] Cannot play animation - mixer or animations not ready");
-      }
-      
-      // Store the animation name so we can play it once animations are loaded
-      this.currentAnimation = animName;
-      return false;
+    playAnimation(animName) {
+  console.log(`[dtalk-hub-animation] PLAY ANIMATION REQUEST: ${animName}`);
+  
+  // CRITICAL: Allow ALL animations - don't force any specific one
+  if (!animName) {
+    animName = this.data.defaultAnimation;
+  }
+  
+  if (!this.mixer || !this.animations) {
+    if (this.data.debug) {
+      console.warn("[dtalk-hub-animation] Cannot play animation - mixer or animations not ready");
     }
     
-    // Store which animation we're trying to play
+    // Store the animation name so we can play it once animations are loaded
     this.currentAnimation = animName;
-    
-    // Update networked-avatar component to sync animation state
-    const networkedAvatar = this.el.closest('[networked-avatar]');
-    if (networkedAvatar) {
-      networkedAvatar.setAttribute('networked-avatar', { 
-        avatar_pose: animName 
-      });
+    return false;
+  }
+  
+  // Store which animation we're trying to play
+  this.currentAnimation = animName;
+  
+  console.log(`[dtalk-hub-animation] Playing animation: ${animName}`);
+  
+  // Update networked-avatar component to sync animation state
+  const networkedAvatar = this.el.closest('[networked-avatar]');
+  if (networkedAvatar) {
+    networkedAvatar.setAttribute('networked-avatar', { 
+      avatar_pose: animName 
+    });
+  }
+  
+  // Find the animation by name
+  const anim = this.findAnimation(animName);
+  
+  if (!anim) {
+    if (this.data.debug) {
+      console.warn(`[dtalk-hub-animation] Animation not found: ${animName}`);
     }
     
-    // Find the animation by name
-    const anim = this.findAnimation(animName);
+    // If not found, check if we need to switch animation sources
+    const animType = animName.toLowerCase();
+    let newSrc = null;
     
-    if (!anim) {
+    // Enhanced mapping for all emotion and talking animations
+    if (animType.includes('angry')) {
+      newSrc = '#dtalk-angry-anim';
+    } else if (animType.includes('sad')) {
+      newSrc = '#dtalk-sad_idle-anim';
+    } else if (animType.includes('happy')) {
+      newSrc = '#dtalk-happy_idle-anim';
+    } else if (animType.includes('surprised')) {
+      newSrc = '#dtalk-surprised-anim';
+    } else if (animType.includes('thoughtful') || animType.includes('headshake')) {
+      newSrc = '#dtalk-thoughtful_headshake-anim';
+    } else if (animType.includes('defeated')) {
+      newSrc = '#dtalk-defeated-anim';
+    } else if (animType.includes('dismissing')) {
+      newSrc = '#dtalk-dismissed_gesture-anim';
+    } else if (animType.includes('talk')) {
+      if (animType.includes('one') || animType.includes('1')) {
+        newSrc = '#dtalk-talking_one-anim';
+      } else if (animType.includes('two') || animType.includes('2')) {
+        newSrc = '#dtalk-talking_two-anim';
+      } else if (animType.includes('three') || animType.includes('3')) {
+        newSrc = '#dtalk-talking_three-anim';
+      } else {
+        newSrc = '#dtalk-talking_one-anim';
+      }
+    } else if (animType.includes('idle')) {
+      newSrc = '#dtalk-idle-anim';
+    }
+    
+    // If we found a matching source and it's different, switch to it
+    if (newSrc && newSrc !== this.data.animationSrc) {
       if (this.data.debug) {
-        console.warn(`[dtalk-hub-animation] Animation not found: ${animName}`);
+        console.log(`[dtalk-hub-animation] Animation "${animName}" not found in current source, switching to ${newSrc}`);
       }
       
-      // If not found, check if we need to switch animation sources
-      const animType = animName.toLowerCase();
-      let newSrc = null;
-      
-      // Map animation types to their source assets
-      if (animType.includes('angry')) {
-        newSrc = '#dtalk-angry-anim';
-      } else if (animType.includes('sad')) {
-        newSrc = '#dtalk-sad_idle-anim';
-      } else if (animType.includes('happy')) {
-        newSrc = '#dtalk-happy_idle-anim';
-      } else if (animType.includes('surprised')) {
-        newSrc = '#dtalk-surprised-anim';
-      } else if (animType.includes('thoughtful') || animType.includes('headshake')) {
-        newSrc = '#dtalk-thoughtful_headshake-anim';
-      } else if (animType.includes('defeated')) {
-        newSrc = '#dtalk-defeated-anim';
-      } else if (animType.includes('dismissing')) {
-        newSrc = '#dtalk-dismissed_gesture-anim';
-      } else if (animType.includes('talk')) {
-        if (animType.includes('one') || animType.includes('1')) {
-          newSrc = '#dtalk-talking_one-anim';
-        } else if (animType.includes('two') || animType.includes('2')) {
-          newSrc = '#dtalk-talking_two-anim';
-        } else if (animType.includes('three') || animType.includes('3')) {
-          newSrc = '#dtalk-talking_three-anim';
-        } else {
-          newSrc = '#dtalk-talking_one-anim';
-        }
-      } else if (animType.includes('idle')) {
-        newSrc = '#dtalk-idle-anim';
-      }
-      
-      // If we found a matching source and it's different, switch to it
-      if (newSrc && newSrc !== this.data.animationSrc) {
-        if (this.data.debug) {
-          console.log(`[dtalk-hub-animation] Animation "${animName}" not found in current source, switching to ${newSrc}`);
-        }
-        
-        // Switch animation source and return null to signal we're in the middle of switching
-        this.switchAnimationSource(newSrc);
-        return null;
-      }
-      
-      // If all else fails, use the first animation
-      if (!found && this.animations.length > 0) {
-        if (this.data.debug) {
-          console.warn(`[dtalk-hub-animation] Animation "${animName}" not found, using first available animation`);
-        }
-        found = this.animations[0];
-      }
-      
-      return false;
+      // Switch animation source and return null to signal we're in the middle of switching
+      this.switchAnimationSource(newSrc);
+      return null;
     }
     
-    try {
-      // Retarget the animation if needed
-      const retargetedAnim = this.retargetAnimation(anim);
-      
-      // If we already have a current action, fade it out
-      if (this.currentAction) {
-        const prevAction = this.currentAction;
-        prevAction.fadeOut(0.5);
-      }
-      
-      // Create the new action
-      const action = this.mixer.clipAction(retargetedAnim);
-      
-      // Configure the action
-      action.reset();
-      action.setEffectiveTimeScale(1);
-      action.setEffectiveWeight(1);
-      action.setLoop(THREE.LoopRepeat, Infinity);
-      action.clampWhenFinished = false;
-      action.enabled = true;
-      action.play();
-      
-      // Crossfade with previous action if it exists
-      if (this.currentAction) {
-        action.crossFadeFrom(this.currentAction, 0.5, true);
-      }
-      
-      this.currentAction = action;
-      
+    // If all else fails, use the first animation
+    if (!anim && this.animations.length > 0) {
       if (this.data.debug) {
-        console.log(`[dtalk-hub-animation] Started animation: ${animName} (using ${anim.name})`);
+        console.warn(`[dtalk-hub-animation] Animation "${animName}" not found, using first available animation`);
       }
-      
-      return true;
-    } catch (error) {
-      console.error(`[dtalk-hub-animation] Error playing animation ${animName}:`, error);
-      return false;
+      const fallbackAnim = this.animations[0];
+      console.log(`[dtalk-hub-animation] Using fallback animation: ${fallbackAnim.name}`);
+      return this.playSpecificAnimation(fallbackAnim, animName);
     }
-  },
     
+    return false;
+  }
+  
+  return this.playSpecificAnimation(anim, animName);
+},
+    playSpecificAnimation(anim, requestedName) {
+  try {
+    console.log(`[dtalk-hub-animation] Playing specific animation: ${anim.name} (requested: ${requestedName})`);
+    
+    // Retarget the animation if needed
+    const retargetedAnim = this.retargetAnimation(anim);
+    
+    // If we already have a current action, fade it out
+    if (this.currentAction) {
+      const prevAction = this.currentAction;
+      prevAction.fadeOut(0.3);
+    }
+    
+    // Create the new action
+    const action = this.mixer.clipAction(retargetedAnim);
+    
+    // Configure the action
+    action.reset();
+    action.setEffectiveTimeScale(1);
+    action.setEffectiveWeight(1);
+    action.setLoop(THREE.LoopRepeat, Infinity);
+    action.clampWhenFinished = false;
+    action.enabled = true;
+    
+    // Start the action
+    action.play();
+    
+    // Crossfade with previous action if it exists
+    if (this.currentAction) {
+      action.crossFadeFrom(this.currentAction, 0.3, true);
+    }
+    
+    this.currentAction = action;
+    
+    if (this.data.debug) {
+      console.log(`[dtalk-hub-animation] ✓ Successfully started animation: ${requestedName} (using ${anim.name})`);
+    }
+    
+    return true;
+  } catch (error) {
+    console.error(`[dtalk-hub-animation] Error playing animation ${requestedName}:`, error);
+    return false;
+  }
+},
     tick(time, deltaTime) {
       // If not initialized, don't do anything
       if (!this.initComplete) return;
