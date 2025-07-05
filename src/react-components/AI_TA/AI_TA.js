@@ -51,177 +51,242 @@ const ChatComponent = ({ onClose }) => {
         saveMessagesToStorage(messages);
     }, [messages]);
 
-    // FIXED: Enhanced DTalk response handler with proper timing
-   const handleDtalkResponse = async (response) => {
-    console.log("=== PROCESSING DTALK RESPONSE ===");
+    
+    // Replace the handleDtalkResponse function with this emotion-aware version:
+
+const handleDtalkResponse = async (response) => {
+    console.log("=== PROCESSING EMOTION-AWARE DTALK RESPONSE ===");
     console.log("Response:", response);
     
     if (response.messages?.[0]) {
         const msg = response.messages[0];
         const dtalkNPC = document.querySelector('#dtalk-npc');
         
+        console.log("=== MESSAGE EMOTION ANALYSIS ===");
+        console.log("Complete text:", msg.text);
+        console.log("Animation:", msg.animation);
+        console.log("Facial Expression:", msg.facialExpression);
+        console.log("Is emotional:", msg.isEmotional);
+        console.log("Emotion type:", msg.emotionType);
+        console.log("User requested emotion:", msg.userRequestedEmotion);
+        console.log("Audio present:", !!msg.audio);
+        
         if (dtalkNPC) {
             console.log("Found dtalk-npc entity");
             
-            if (!dtalkNPC.components['dtalk-hub-animation'] || !dtalkNPC.components['dtalk-facial']) {
+            const animationComponent = dtalkNPC.components['dtalk-hub-animation'];
+            const facialComponent = dtalkNPC.components['dtalk-facial'];
+            
+            if (!animationComponent || !facialComponent) {
                 console.error("Required components not found!");
                 return;
             }
 
-            // ENHANCED: Set facial expression with more explicit handling
             const facialExpression = msg.facialExpression || 'default';
             const animation = msg.animation || 'TalkingOne';
             
-            console.log("=== SETTING FACIAL EXPRESSION ===");
-            console.log("Expression:", facialExpression);
-            console.log("Animation:", animation);
+            console.log("=== STARTING EMOTION-AWARE ANIMATION SEQUENCE ===");
+            console.log("Target animation:", animation);
+            console.log("Target facial expression:", facialExpression);
+            console.log("Is this an emotional response:", msg.isEmotional);
             
-            // STEP 1: Reset to default first for clean transition
+            // STEP 1: Reset and apply initial state
+            console.log("Step 1: Resetting to clean state...");
             dtalkNPC.setAttribute('dtalk-facial', {
                 facialExpression: 'default',
                 enableLipSync: false,
-                morphSpeed: 0.2,
+                morphSpeed: 0.1,
                 visemeIntensity: 0.6
             });
             
-            // STEP 2: Set animation
-            dtalkNPC.setAttribute('dtalk-hub-animation', {
-                animation: animation
-            });
+            if (facialComponent.setExpression) {
+                facialComponent.setExpression('default');
+            }
+            if (facialComponent.resetLipSync) {
+                facialComponent.resetLipSync();
+            }
             
-            // STEP 3: Apply facial expression after a brief delay
+            // STEP 2: Start with the target animation (emotional or talking)
             setTimeout(() => {
-                console.log("Applying facial expression:", facialExpression);
+                console.log("Step 2: Starting target animation:", animation);
+                
+                dtalkNPC.setAttribute('dtalk-hub-animation', {
+                    animation: animation
+                });
+                
+                if (animationComponent.playAnimation) {
+                    const success = animationComponent.playAnimation(animation);
+                    console.log("Target animation play result:", success);
+                    
+                    if (!success) {
+                        console.warn("Target animation failed, trying source switch...");
+                        // Try emotion-specific or talking-specific source switching
+                        const animationSources = {
+                            'Angry': '#dtalk-angry-anim',
+                            'SadIdle': '#dtalk-sad_idle-anim',
+                            'HappyIdle': '#dtalk-happy_idle-anim',
+                            'Surprised': '#dtalk-surprised-anim',
+                            'ThoughtfulHeadShake': '#dtalk-thoughtful_headshake-anim',
+                            'Defeated': '#dtalk-defeated-anim',
+                            'TalkingOne': '#dtalk-talking_one-anim',
+                            'TalkingTwo': '#dtalk-talking_two-anim',
+                            'TalkingThree': '#dtalk-talking_three-anim'
+                        };
+                        
+                        const targetSrc = animationSources[animation];
+                        if (targetSrc && animationComponent.switchAnimationSource) {
+                            console.log("Switching to animation source:", targetSrc);
+                            animationComponent.switchAnimationSource(targetSrc);
+                            setTimeout(() => {
+                                const retrySuccess = animationComponent.playAnimation(animation);
+                                console.log("Retry animation result:", retrySuccess);
+                                if (!retrySuccess) {
+                                    console.log("Using fallback TalkingOne animation");
+                                    animationComponent.playAnimation('TalkingOne');
+                                }
+                            }, 500);
+                        } else {
+                            console.log("Using fallback TalkingOne animation");
+                            animationComponent.playAnimation('TalkingOne');
+                        }
+                    }
+                }
+            }, 100);
+            
+            // STEP 3: Apply facial expression
+            setTimeout(() => {
+                console.log("Step 3: Applying facial expression:", facialExpression);
+                
                 dtalkNPC.setAttribute('dtalk-facial', {
                     facialExpression: facialExpression,
                     enableLipSync: true,
-                    morphSpeed: 0.15,
-                    visemeIntensity: 0.6
+                    morphSpeed: 0.2,
+                    visemeIntensity: 0.7
                 });
                 
-                // Force update the facial component
-                const facialComponent = dtalkNPC.components['dtalk-facial'];
-                if (facialComponent && facialComponent.setExpression) {
+                if (facialComponent.setExpression) {
                     facialComponent.setExpression(facialExpression);
+                    console.log("Facial expression applied:", facialExpression);
                 }
-            }, 200);
+            }, 250);
 
+            // STEP 4: Handle audio with emotion context
             if (msg.audio && voiceEnabled) {
-                console.log("Processing audio with lipsync");
-                console.log("Lipsync data:", msg.lipsync);
+                console.log("=== PROCESSING AUDIO WITH EMOTION CONTEXT ===");
                 
                 const audio = new Audio(`data:audio/mp3;base64,${msg.audio}`);
-                const facialComponent = dtalkNPC.components['dtalk-facial'];
                 
-                // STEP 4: Initialize lip sync after facial expression is set
+                // Enhanced audio loading
+                audio.addEventListener('loadedmetadata', () => {
+                    console.log("Audio loaded - Duration:", audio.duration);
+                    console.log("Animation type:", msg.isEmotional ? 'Emotional' : 'Neutral');
+                });
+                
+                // STEP 5: Initialize lip sync
                 if (msg.lipsync && msg.lipsync.mouthCues && msg.lipsync.mouthCues.length > 0) {
-                    console.log(`Processing ${msg.lipsync.mouthCues.length} mouth cues`);
+                    console.log(`Processing ${msg.lipsync.mouthCues.length} mouth cues with emotion context`);
                     
                     setTimeout(() => {
                         if (facialComponent && facialComponent.handleLipsync) {
                             facialComponent.handleLipsync(msg.lipsync, audio);
-                        } else {
-                            console.error("Facial component or handleLipsync method not found");
+                            console.log("Lip sync initialized with emotion context");
                         }
-                    }, 300); // Delay to ensure facial expression is applied first
-                } else {
-                    console.warn("No valid lipsync data found");
-                    if (facialComponent) {
-                        facialComponent.setMorphTarget('mouthOpen', 0.2);
-                    }
+                    }, 400);
                 }
 
-                // Handle animation variations for longer messages
-                let animationInterval;
-                const wordCount = msg.text.split(' ').length;
-                
-                if (wordCount > 20) {
-                    const talkingAnimations = ['TalkingOne', 'TalkingTwo', 'TalkingThree'];
-                    let currentAnimIndex = talkingAnimations.indexOf(animation);
-                    if (currentAnimIndex === -1) currentAnimIndex = 0;
-                    
-                    animationInterval = setInterval(() => {
-                        currentAnimIndex = (currentAnimIndex + 1) % talkingAnimations.length;
-                        const newAnimation = talkingAnimations[currentAnimIndex];
-                        
-                        console.log("Switching to animation:", newAnimation);
-                        dtalkNPC.setAttribute('dtalk-hub-animation', {
-                            animation: newAnimation
-                        });
-                    }, 4000);
-                }
-
-                // Audio event handlers with proper cleanup
+                // Audio completion handler
                 audio.onended = () => {
-                    console.log("Audio playback ended");
+                    console.log("=== EMOTION-AWARE AUDIO PLAYBACK COMPLETED ===");
+                    console.log("Final facial expression:", facialExpression);
+                    console.log("Was emotional:", msg.isEmotional);
                     
-                    if (animationInterval) {
-                        clearInterval(animationInterval);
-                    }
-                    
-                    // Reset lip sync smoothly but MAINTAIN facial expression
+                    // Reset lip sync but maintain facial expression briefly
                     if (facialComponent && facialComponent.resetLipSync) {
                         facialComponent.resetLipSync();
                     }
 
-                    // Return to idle state while keeping facial expression
+                    // Return to idle after a brief pause
                     setTimeout(() => {
-                        console.log("Returning to Idle state, maintaining expression:", facialExpression);
+                        console.log("Returning to Idle animation");
                         dtalkNPC.setAttribute('dtalk-hub-animation', {
                             animation: 'Idle'
                         });
-                        // Keep the facial expression for a bit longer
+                        
+                        if (animationComponent.playAnimation) {
+                            animationComponent.playAnimation('Idle');
+                        }
+                        
+                        // Keep emotional facial expressions longer for impact
+                        const expressionKeepTime = msg.isEmotional ? 3000 : 1500;
                         setTimeout(() => {
+                            console.log("Gradually returning to default expression");
                             dtalkNPC.setAttribute('dtalk-facial', {
                                 facialExpression: 'default',
-                                enableLipSync: false
+                                enableLipSync: false,
+                                morphSpeed: 0.5
                             });
-                        }, 2000); // Keep expression for 2 more seconds
-                    }, 500);
+                            
+                            if (facialComponent.setExpression) {
+                                facialComponent.setExpression('default');
+                            }
+                        }, expressionKeepTime);
+                    }, 1000);
                 };
 
                 audio.onerror = (error) => {
                     console.error("Audio playback error:", error);
-                    
-                    if (animationInterval) {
-                        clearInterval(animationInterval);
-                    }
                     
                     if (facialComponent && facialComponent.resetLipSync) {
                         facialComponent.resetLipSync();
                     }
                     
                     dtalkNPC.setAttribute('dtalk-hub-animation', { animation: 'Idle' });
-                    dtalkNPC.setAttribute('dtalk-facial', {
-                        facialExpression: 'default',
-                        enableLipSync: false
-                    });
+                    setTimeout(() => {
+                        dtalkNPC.setAttribute('dtalk-facial', {
+                            facialExpression: 'default',
+                            enableLipSync: false
+                        });
+                    }, 2000);
                 };
 
                 // Start audio playback
                 try {
+                    console.log("=== STARTING EMOTION-AWARE AUDIO PLAYBACK ===");
                     await audio.play();
-                    console.log("Audio playback started successfully");
+                    console.log("Emotion-aware audio playback started successfully");
                 } catch (error) {
-                    console.error("Failed to start audio playback:", error);
+                    console.error("Failed to start emotion-aware audio playback:", error);
                     audio.onerror(error);
                 }
             } else {
-                console.log("No audio or voice disabled - using animation only");
+                console.log("=== NO AUDIO - EMOTION-AWARE ANIMATION ONLY MODE ===");
                 
-                // Play animation without audio for appropriate duration
-                const estimatedDuration = msg.text.length * 50;
+                // Handle emotion-aware animations without audio
+                const estimatedDuration = Math.max(5000, msg.text.length * 60);
+                const emotionalDuration = msg.isEmotional ? estimatedDuration * 1.5 : estimatedDuration;
+                
+                console.log("Using emotion-aware animation-only mode");
+                console.log("Estimated duration:", emotionalDuration);
+                
                 setTimeout(() => {
                     dtalkNPC.setAttribute('dtalk-hub-animation', {
                         animation: 'Idle'
                     });
-                    // Keep facial expression longer for visual effect
+                    
+                    if (animationComponent.playAnimation) {
+                        animationComponent.playAnimation('Idle');
+                    }
+                    
                     setTimeout(() => {
                         dtalkNPC.setAttribute('dtalk-facial', {
                             facialExpression: 'default'
                         });
-                    }, 3000);
-                }, Math.max(3000, estimatedDuration));
+                        
+                        if (facialComponent.setExpression) {
+                            facialComponent.setExpression('default');
+                        }
+                    }, msg.isEmotional ? 4000 : 2000);
+                }, emotionalDuration);
             }
         } else {
             console.error("dtalk-npc entity not found!");
@@ -230,6 +295,8 @@ const ChatComponent = ({ onClose }) => {
         console.error("No messages in response:", response);
     }
 };
+
+
 
     const speak = (text) => {
         if (voiceEnabled) {
