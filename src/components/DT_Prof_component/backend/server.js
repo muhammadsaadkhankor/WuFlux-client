@@ -530,225 +530,168 @@ const formatLipsyncForHubs = (message) => {
   };
 };
 
-// IMPROVED: Better emotion detection that matches DTalk's system
-// Replace the determineEmotion function in server.js (around line 524) with this enhanced version:
+// Replace the entire determineEmotion function with this comprehensive version:
+
 const determineEmotion = (text) => {
   const textLower = text.toLowerCase();
   
-  console.log(`=== ENHANCED EMOTION ANALYSIS ===`);
-  console.log(`Analyzing text: "${text.substring(0, 100)}..."`);
+  console.log(`=== COMPREHENSIVE EMOTION ANALYSIS ===`);
+  console.log(`Analyzing text: "${text}"`);
+  console.log(`Text length: ${text.length} characters`);
   
-  // ANGRY emotions - Enhanced detection with more triggers
-  if (textLower.includes('angry') || textLower.includes('mad') || 
+  // ANGRY emotions - Enhanced with explicit triggers
+  if (textLower.includes('be angry') || textLower.includes('get angry') || 
+      textLower.includes('act angry') || textLower.includes('show anger') ||
+      textLower.includes('express anger') || textLower.includes('demonstrate anger') ||
+      textLower.includes('look angry') || textLower.includes('seem angry') ||
+      textLower.includes('appear angry') || textLower.includes('sound angry') ||
+      textLower.includes('in angry way') || textLower.includes('in an angry way') ||
+      textLower.includes('angrily') || textLower.includes('with anger') ||
+      textLower.includes('angry') || textLower.includes('mad') || 
       textLower.includes('frustrat') || textLower.includes('annoyed') ||
       textLower.includes('furious') || textLower.includes('rage') ||
       textLower.includes('irritat') || textLower.includes('pissed') ||
       textLower.includes('outrage') || textLower.includes('livid') ||
-      textLower.includes('infuriat') || textLower.includes('aggravat') ||
-      textLower.includes('be angry') || textLower.includes('get angry') ||
-      textLower.includes('feel angry') || textLower.includes('show anger') ||
-      textLower.includes('express anger') || textLower.includes('demonstrate anger') ||
-      textLower.includes('act angry') || textLower.includes('look angry') ||
-      textLower.includes('seem angry') || textLower.includes('appear angry')) {
+      textLower.includes('infuriat') || textLower.includes('aggravat')) {
     console.log("✓ DETECTED: ANGRY emotion - Animation: Angry, Expression: angry");
     return {
       animation: 'Angry',
-      facialExpression: 'angry'
+      facialExpression: 'angry',
+      isEmotional: true,
+      emotionType: 'angry'
     };
   }
   
-  // SAD emotions - Enhanced detection
-  else if (textLower.includes('sad') || textLower.includes('sorry') || 
-           textLower.includes('regret') || textLower.includes('disappointed') ||
-           textLower.includes('unfortunate') || textLower.includes('fail') ||
-           textLower.includes('upset') || textLower.includes('down') ||
-           textLower.includes('cry') || textLower.includes('tear') ||
-           textLower.includes('depress') || textLower.includes('melancholy') ||
-           textLower.includes('be sad') || textLower.includes('feel sad') ||
-           textLower.includes('show sadness') || textLower.includes('express sadness') ||
-           textLower.includes('act sad') || textLower.includes('look sad') ||
-           textLower.includes('seem sad') || textLower.includes('appear sad')) {
-    console.log("✓ DETECTED: SAD emotion - Animation: SadIdle, Expression: sad");
-    return {
-      animation: 'SadIdle',
-      facialExpression: 'sad'
-    };
-  }
-  
-  // HAPPY emotions - Enhanced detection
-  else if (textLower.includes('happy') || textLower.includes('great') || 
+  // HAPPY emotions - Enhanced with explicit triggers
+  else if (textLower.includes('be happy') || textLower.includes('get happy') ||
+           textLower.includes('act happy') || textLower.includes('show happiness') ||
+           textLower.includes('express joy') || textLower.includes('look happy') ||
+           textLower.includes('seem happy') || textLower.includes('appear happy') ||
+           textLower.includes('sound happy') || textLower.includes('in happy way') ||
+           textLower.includes('in a happy way') || textLower.includes('happily') ||
+           textLower.includes('with joy') || textLower.includes('cheerfully') ||
+           textLower.includes('happy') || textLower.includes('great') || 
            textLower.includes('excellent') || textLower.includes('excited') ||
            textLower.includes('wonderful') || textLower.includes('perfect') ||
            textLower.includes('amazing') || textLower.includes('fantastic') ||
            textLower.includes('joy') || textLower.includes('glad') ||
            textLower.includes('smile') || textLower.includes('laugh') ||
-           textLower.includes('cheer') || textLower.includes('delighted') ||
-           textLower.includes('be happy') || textLower.includes('feel happy') ||
-           textLower.includes('show happiness') || textLower.includes('express joy') ||
-           textLower.includes('act happy') || textLower.includes('look happy') ||
-           textLower.includes('seem happy') || textLower.includes('appear happy')) {
+           textLower.includes('cheer') || textLower.includes('delighted')) {
     console.log("✓ DETECTED: HAPPY emotion - Animation: HappyIdle, Expression: smile");
     return {
       animation: 'HappyIdle', 
-      facialExpression: 'smile'
+      facialExpression: 'smile',
+      isEmotional: true,
+      emotionType: 'happy'
     };
   }
   
-  // SURPRISED emotions - Enhanced detection
-  else if (textLower.includes('surprised') || textLower.includes('wow') || 
+  // SAD emotions - Enhanced with explicit triggers
+  else if (textLower.includes('be sad') || textLower.includes('get sad') ||
+           textLower.includes('act sad') || textLower.includes('show sadness') ||
+           textLower.includes('express sadness') || textLower.includes('look sad') ||
+           textLower.includes('seem sad') || textLower.includes('appear sad') ||
+           textLower.includes('sound sad') || textLower.includes('in sad way') ||
+           textLower.includes('in a sad way') || textLower.includes('sadly') ||
+           textLower.includes('with sadness') || textLower.includes('sorrowfully') ||
+           textLower.includes('sad') || textLower.includes('sorry') || 
+           textLower.includes('regret') || textLower.includes('disappointed') ||
+           textLower.includes('unfortunate') || textLower.includes('fail') ||
+           textLower.includes('upset') || textLower.includes('down') ||
+           textLower.includes('cry') || textLower.includes('tear') ||
+           textLower.includes('depress') || textLower.includes('melancholy')) {
+    console.log("✓ DETECTED: SAD emotion - Animation: SadIdle, Expression: sad");
+    return {
+      animation: 'SadIdle',
+      facialExpression: 'sad',
+      isEmotional: true,
+      emotionType: 'sad'
+    };
+  }
+  
+  // SURPRISED emotions - Enhanced with explicit triggers
+  else if (textLower.includes('be surprised') || textLower.includes('get surprised') ||
+           textLower.includes('act surprised') || textLower.includes('show surprise') ||
+           textLower.includes('express surprise') || textLower.includes('look surprised') ||
+           textLower.includes('seem surprised') || textLower.includes('appear surprised') ||
+           textLower.includes('sound surprised') || textLower.includes('in surprised way') ||
+           textLower.includes('with surprise') || textLower.includes('surprisingly') ||
+           textLower.includes('surprised') || textLower.includes('wow') || 
            textLower.includes('incredible') || textLower.includes('unbelievable') ||
            textLower.includes('shock') || textLower.includes('amaze') ||
            textLower.includes('astonish') || textLower.includes('whoa') ||
-           textLower.includes('omg') || textLower.includes('unreal') ||
-           textLower.includes('be surprised') || textLower.includes('feel surprised') ||
-           textLower.includes('show surprise') || textLower.includes('express surprise') ||
-           textLower.includes('act surprised') || textLower.includes('look surprised') ||
-           textLower.includes('seem surprised') || textLower.includes('appear surprised')) {
+           textLower.includes('omg') || textLower.includes('unreal')) {
     console.log("✓ DETECTED: SURPRISED emotion - Animation: Surprised, Expression: surprised");
     return {
       animation: 'Surprised',
-      facialExpression: 'surprised'
+      facialExpression: 'surprised',
+      isEmotional: true,
+      emotionType: 'surprised'
     };
   }
   
-  // THOUGHTFUL emotions - Enhanced detection
-  else if (textLower.includes('think') || textLower.includes('consider') ||
+  // THOUGHTFUL emotions - Enhanced with explicit triggers
+  else if (textLower.includes('be thoughtful') || textLower.includes('show thought') ||
+           textLower.includes('act thoughtful') || textLower.includes('look thoughtful') ||
+           textLower.includes('think') || textLower.includes('consider') ||
            textLower.includes('ponder') || textLower.includes('reflect') ||
            textLower.includes('wonder') || textLower.includes('contemplate') ||
            textLower.includes('analyze') || textLower.includes('examine') ||
-           textLower.includes('be thoughtful') || textLower.includes('show thought') ||
-           textLower.includes('act thoughtful') || textLower.includes('look thoughtful')) {
+           textLower.includes('thoughtfully') || textLower.includes('thoughtful')) {
     console.log("✓ DETECTED: THOUGHTFUL emotion - Animation: ThoughtfulHeadShake, Expression: default");
     return {
       animation: 'ThoughtfulHeadShake',
-      facialExpression: 'default'
+      facialExpression: 'default',
+      isEmotional: true,
+      emotionType: 'thoughtful'
     };
   }
   
-  // DEFEATED emotions - Enhanced detection  
-  else if (textLower.includes('defeated') || textLower.includes('lose') ||
+  // DEFEATED emotions - Enhanced with explicit triggers
+  else if (textLower.includes('be defeated') || textLower.includes('feel defeated') ||
+           textLower.includes('defeated') || textLower.includes('lose') ||
            textLower.includes('lost') || textLower.includes('failure') ||
            textLower.includes('give up') || textLower.includes('surrender') ||
            textLower.includes('hopeless') || textLower.includes('discouraged')) {
     console.log("✓ DETECTED: DEFEATED emotion - Animation: Defeated, Expression: sad");
     return {
       animation: 'Defeated',
-      facialExpression: 'sad'
+      facialExpression: 'sad',
+      isEmotional: true,
+      emotionType: 'defeated'
     };
   }
   
-  // DEFAULT talking animations based on text length
+  // DEFAULT - Neutral talking animations based on text length
   else {
     const wordCount = text.split(' ').length;
     let animation;
     
-    if (wordCount < 10) {
+    if (wordCount < 15) {
       animation = 'TalkingOne';
-    } else if (wordCount < 25) {
+    } else if (wordCount < 30) {
       animation = 'TalkingTwo';
     } else {
       animation = 'TalkingThree';
     }
     
-    console.log(`✓ DETECTED: NEUTRAL emotion - Animation: ${animation} (${wordCount} words), Expression: default`);
+    console.log(`✓ DETECTED: NEUTRAL response - Animation: ${animation} (${wordCount} words), Expression: default`);
     return {
       animation: animation,
-      facialExpression: 'default'
+      facialExpression: 'default',
+      isEmotional: false,
+      emotionType: 'neutral'
     };
   }
 };
 
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.header('Access-Control-Allow-Credentials', 'true');
-  next();
-});
-
-// Settings endpoints (keep existing)
-app.get("/settings", async (req, res) => {
-  try {
-    const settings = {
-      openaiModel: process.env.OPENAI_MODEL,
-      openaiApiKey: process.env.OPENAI_API_KEY,
-      elevenLabsApiKey: process.env.ELEVEN_LABS_API_KEY,
-      elevenLabsVoiceId: process.env.ELEVEN_LABS_VOICE_ID,
-      elevenLabsModelId: process.env.ELEVEN_LABS_MODEL_ID
-    };
-    res.status(200).json(settings);
-  } catch (error) {
-    console.error('Error getting settings:', error);
-    res.status(500).json({ error: 'Failed to get settings' });
-  }
-});
-
-app.post("/settings", async (req, res) => {
-  try {
-    const newSettings = req.body;
-    
-    let currentEnv = {};
-    try {
-      const envContent = await fs.readFile('.env', 'utf-8');
-      envContent.split('\n').forEach(line => {
-        const [key, value] = line.split('=');
-        if (key && value) {
-          currentEnv[key.trim()] = value.trim();
-        }
-      });
-    } catch (error) {
-      console.log('No existing .env file found');
-    }
-
-    const envContent = `# OPENAI
-OPENAI_MODEL=${newSettings.openaiModel || currentEnv.OPENAI_MODEL || 'gpt-4'}
-OPENAI_API_KEY=${newSettings.openaiApiKey || currentEnv.OPENAI_API_KEY || ''}
-
-# Elevenlabs
-ELEVEN_LABS_API_KEY=${newSettings.elevenLabsApiKey || currentEnv.ELEVEN_LABS_API_KEY || ''}
-ELEVEN_LABS_VOICE_ID=${newSettings.elevenLabsVoiceId || currentEnv.ELEVEN_LABS_VOICE_ID || ''}
-ELEVEN_LABS_MODEL_ID=${newSettings.elevenLabsModelId || currentEnv.ELEVEN_LABS_MODEL_ID || 'eleven_multilingual_v1'}
-`;
-
-    await fs.writeFile('.env', envContent);
-
-    process.env.OPENAI_MODEL = newSettings.openaiModel || currentEnv.OPENAI_MODEL;
-    process.env.OPENAI_API_KEY = newSettings.openaiApiKey || currentEnv.OPENAI_API_KEY;
-    process.env.ELEVEN_LABS_API_KEY = newSettings.elevenLabsApiKey || currentEnv.ELEVEN_LABS_API_KEY;
-    process.env.ELEVEN_LABS_VOICE_ID = newSettings.elevenLabsVoiceId || currentEnv.ELEVEN_LABS_VOICE_ID;
-    process.env.ELEVEN_LABS_MODEL_ID = newSettings.elevenLabsModelId || currentEnv.ELEVEN_LABS_MODEL_ID;
-
-    res.status(200).json({ 
-      message: 'Settings updated successfully',
-      settings: {
-        openaiModel: process.env.OPENAI_MODEL,
-        openaiApiKey: process.env.OPENAI_API_KEY,
-        elevenLabsApiKey: process.env.ELEVEN_LABS_API_KEY,
-        elevenLabsVoiceId: process.env.ELEVEN_LABS_VOICE_ID,
-        elevenLabsModelId: process.env.ELEVEN_LABS_MODEL_ID
-      }
-    });
-  } catch (error) {
-    console.error('Error updating settings:', error);
-    res.status(500).json({ error: 'Failed to update settings' });
-  }
-});
-
-app.get("/voices", async (req, res) => {
-  try {
-    res.send(await voice.getVoices(elevenLabsApiKey));
-  } catch (error) {
-    console.error('Error getting voices:', error);
-    res.status(500).json({ error: 'Failed to get voices' });
-  }
-});
-
-// MAIN TTS ENDPOINT - COMPLETELY FIXED
+// Enhanced TTS endpoint that respects emotions
 app.post("/tts", async (req, res) => {
   try {
     const userMessage = req.body.message;
-    console.log("=== TTS REQUEST ===");
-    console.log("User message:", userMessage?.substring(0, 100));
+    console.log("=== TTS REQUEST WITH EMOTION DETECTION ===");
+    console.log("User message:", userMessage);
+    console.log("Full message length:", userMessage?.length);
     
     // Check for default messages first
     const defaultMessages = await sendDefaultMessages({ userMessage });
@@ -769,6 +712,11 @@ app.post("/tts", async (req, res) => {
       return res.send(formattedResponse);
     }
     
+    // CRITICAL: Analyze user input for emotional context FIRST
+    const userEmotion = determineEmotion(userMessage);
+    console.log("=== USER INPUT EMOTION ANALYSIS ===");
+    console.log("User emotion detected:", userEmotion);
+    
     // Get AI response
     const response = await openAIChain.invoke({
       question: userMessage
@@ -788,32 +736,78 @@ app.post("/tts", async (req, res) => {
       }];
     }
     
-    console.log(`Processing ${messagesToProcess.length} messages`);
+    console.log(`Processing ${messagesToProcess.length} messages with emotion context`);
     
-    // CRITICAL: Process through lipSync to generate audio and lipsync data
-    const processedMessages = await lipSync(messagesToProcess);
+    // ENHANCED: Process each message with user emotion context
+    const enhancedMessages = messagesToProcess.map((msg, index) => {
+      console.log(`\n--- Message ${index + 1} Enhanced Processing ---`);
+      console.log("Original text:", msg.text);
+      console.log("User requested emotion:", userEmotion.emotionType);
+      
+      // CRITICAL: If user requested specific emotion, use that regardless of response content
+      let finalEmotion;
+      if (userEmotion.isEmotional) {
+        console.log("Using USER-REQUESTED emotion:", userEmotion.emotionType);
+        finalEmotion = userEmotion;
+      } else {
+        // Only analyze response content if user didn't request specific emotion
+        console.log("Analyzing RESPONSE content for emotion");
+        finalEmotion = determineEmotion(msg.text);
+      }
+      
+      console.log("Final emotion decision:", finalEmotion);
+      
+      return {
+        ...msg,
+        text: msg.text,
+        animation: finalEmotion.animation,
+        facialExpression: finalEmotion.facialExpression,
+        isEmotional: finalEmotion.isEmotional,
+        emotionType: finalEmotion.emotionType,
+        userRequestedEmotion: userEmotion.isEmotional
+      };
+    });
+    
+    // Process through lipSync to generate audio and lipsync data
+    console.log("Starting lipSync processing for emotion-aware messages...");
+    const processedMessages = await lipSync(enhancedMessages);
     console.log("LipSync processing completed");
     
-    // Format messages for Mozilla Hubs
+    // Format messages for Mozilla Hubs with emotion data
     const formattedResponse = {
       messages: processedMessages.map((msg, index) => {
-        console.log(`\n--- Message ${index + 1} ---`);
+        console.log(`\n--- Message ${index + 1} Final Format ---`);
         console.log("Text:", msg.text?.substring(0, 50) + "...");
+        console.log("Final animation:", msg.animation);
+        console.log("Final facial expression:", msg.facialExpression);
+        console.log("Is emotional:", msg.isEmotional);
+        console.log("User requested emotion:", msg.userRequestedEmotion);
         
         const formattedMsg = formatLipsyncForHubs(msg);
-        const emotion = determineEmotion(msg.text);
         
-        return {
+        const finalMessage = {
           text: formattedMsg.text,
           audio: formattedMsg.audio,
-          animation: msg.animation || emotion.animation,
-          facialExpression: msg.facialExpression || emotion.facialExpression,
-          lipsync: formattedMsg.lipsync
+          animation: msg.animation, // Use the determined animation
+          facialExpression: msg.facialExpression, // Use the determined facial expression
+          lipsync: formattedMsg.lipsync,
+          isEmotional: msg.isEmotional,
+          emotionType: msg.emotionType,
+          userRequestedEmotion: msg.userRequestedEmotion
         };
+        
+        console.log("Final message with emotion:", {
+          animation: finalMessage.animation,
+          facialExpression: finalMessage.facialExpression,
+          isEmotional: finalMessage.isEmotional,
+          emotionType: finalMessage.emotionType
+        });
+        
+        return finalMessage;
       })
     };
 
-    console.log("\n=== SENDING AI RESPONSE ===");
+    console.log("\n=== SENDING EMOTION-AWARE RESPONSE ===");
     console.log(`Total messages: ${formattedResponse.messages.length}`);
     
     return res.send(formattedResponse);
@@ -824,7 +818,9 @@ app.post("/tts", async (req, res) => {
       text: "I apologize, but I encountered an error. Could you please try again?",
       animation: "SadIdle",
       facialExpression: "sad",
-      lipsync: { mouthCues: [] }
+      lipsync: { mouthCues: [] },
+      isEmotional: true,
+      emotionType: "sad"
     }];
     
     try {
@@ -838,22 +834,32 @@ app.post("/tts", async (req, res) => {
           text: "I apologize, but I encountered an error. Could you please try again?",
           facialExpression: "sad",
           animation: "SadIdle",
-          lipsync: { mouthCues: [] }
+          lipsync: { mouthCues: [] },
+          isEmotional: true,
+          emotionType: "sad"
         }]
       });
     }
   }
 });
 
-// STS endpoint with same fixes
+// Enhanced STS endpoint with emotion detection
 app.post("/sts", async (req, res) => {
   try {
-    const base64Audio = req.body.audio;
-    const audioData = Buffer.from(base64Audio, "base64");
+    const { audio: audioData } = req.body;
+    
+    if (!audioData) {
+      return res.status(400).json({ error: 'No audio data provided' });
+    }
+    
     const userMessage = await convertAudioToText({ audioData });
     
-    console.log("=== STS REQUEST ===");
-    console.log("Transcribed:", userMessage?.substring(0, 100));
+    console.log("=== STS REQUEST WITH EMOTION DETECTION ===");
+    console.log("Transcribed:", userMessage);
+    
+    // CRITICAL: Analyze user speech for emotional context
+    const userEmotion = determineEmotion(userMessage);
+    console.log("User speech emotion detected:", userEmotion);
     
     let response;
     try {
@@ -862,7 +868,11 @@ app.post("/sts", async (req, res) => {
       });
     } catch (error) {
       console.error("LLM error:", error);
-      response = { messages: defaultResponse };
+      response = { messages: [{
+        text: "I'm sorry, I couldn't process that request right now. Could you please try again?",
+        facialExpression: "sad",
+        animation: "SadIdle"
+      }] };
     }
     
     let messagesToProcess = [];
@@ -872,27 +882,54 @@ app.post("/sts", async (req, res) => {
     } else if (Array.isArray(response)) {
       messagesToProcess = response;
     } else {
-      messagesToProcess = defaultResponse;
+      messagesToProcess = [{
+        text: "I'm sorry, I couldn't process that request right now. Could you please try again?",
+        facialExpression: "sad",
+        animation: "SadIdle"
+      }];
     }
     
-    const processedMessages = await lipSync(messagesToProcess);
+    // Apply emotion context to STS responses
+    const enhancedMessages = messagesToProcess.map(msg => {
+      let finalEmotion;
+      if (userEmotion.isEmotional) {
+        console.log("STS: Using USER-REQUESTED emotion:", userEmotion.emotionType);
+        finalEmotion = userEmotion;
+      } else {
+        console.log("STS: Analyzing RESPONSE content for emotion");
+        finalEmotion = determineEmotion(msg.text);
+      }
+      
+      return {
+        ...msg,
+        animation: finalEmotion.animation,
+        facialExpression: finalEmotion.facialExpression,
+        isEmotional: finalEmotion.isEmotional,
+        emotionType: finalEmotion.emotionType,
+        userRequestedEmotion: userEmotion.isEmotional
+      };
+    });
+    
+    const processedMessages = await lipSync(enhancedMessages);
     
     const formattedResponse = {
       messages: processedMessages.map(msg => {
         const formattedMsg = formatLipsyncForHubs(msg);
-        const emotion = determineEmotion(msg.text);
         
         return {
           text: formattedMsg.text,
           audio: formattedMsg.audio,
-          animation: msg.animation || emotion.animation,
-          facialExpression: msg.facialExpression || emotion.facialExpression,
-          lipsync: formattedMsg.lipsync
+          animation: msg.animation,
+          facialExpression: msg.facialExpression,
+          lipsync: formattedMsg.lipsync,
+          isEmotional: msg.isEmotional,
+          emotionType: msg.emotionType,
+          userRequestedEmotion: msg.userRequestedEmotion
         };
       })
     };
 
-    console.log("=== SENDING STS RESPONSE ===");
+    console.log("=== SENDING STS EMOTION-AWARE RESPONSE ===");
     res.send(formattedResponse);
   } catch (error) {
     console.error('STS Error:', error);
@@ -902,11 +939,14 @@ app.post("/sts", async (req, res) => {
         text: "Failed to process audio. Please try again.",
         animation: "SadIdle",
         facialExpression: "sad",
-        lipsync: { mouthCues: [] }
+        lipsync: { mouthCues: [] },
+        isEmotional: true,
+        emotionType: "sad"
       }]
     });
   }
 });
+
 
 app.use((err, req, res, next) => {
   console.error(err.stack);
