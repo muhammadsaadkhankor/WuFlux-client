@@ -938,7 +938,7 @@
             <a-entity id="dtalk-npc" class="model interactable"
                 gltf-model-plus="src: #dtalk-avatar-model; inflate: true;" dtalk-hub-animation="
         avatarSrc: #dtalk-avatar-model;
-        animationSrc: #dtalk-idle-anim, #dtalk-sad_idle-anim, #dtalk-happy_idle-anim;
+        animationSrc: #dtalk-idle-anim, #dtalk-angry-anim, #dtalk-defeated-anim, #dtalk-dismissed_gesture-anim, #dtalk-happy_idle-anim, #dtalk-sad_idle-anim, #dtalk-surprised-anim, #dtalk-talking_one-anim, #dtalk-talking_two-anim, #dtalk-talking_three-anim, #dtalk-thoughtful_headshake-anim;
         defaultAnimation: Idle;
         animation: Idle;
         debug: true" dtalk-facial="
@@ -948,32 +948,37 @@
         enableLipSync: true;
         debug: true;
         morphSpeed: 0.3;
-        visemeIntensity: 0.8" dtalk-object-menu-target="" hoverable-visuals="" is-remote-hover-target="" holdable=""
-                tags="inspectable: true; singleActionButton: false;" position="-8.50 0.50 -4" rotation="0 270 0"
-                scale="1 1 1">
-            </a-entity>
+        visemeIntensity: 0.8;
+        defaultExpression: default" dtalk-object-menu-target="" hoverable-visuals="" is-remote-hover-target=""
+                object-menu-target=""
+                ammo-body="type: kinematic; emitCollisionEvents: false; disableDeactivation: true;"
+                ammo-shape="type: box; fit: manual; halfExtents: 0.3 0.9 0.3;"
+                body-helper="type: kinematic; mass: 1; boundingBox: true;"
+                floaty-object="autoLockOnRelease: false; reduceAngularFloat: true; releaseGravity: -2;" holdable=""
+                grabbable="" tags="inspectable: true; singleActionButton: false;" position="-8.50 0.50 -4"
+                rotation="0 270 0" scale="1 1 1">
 
-            <!-- Add transform controls UI -->
-            <a-entity class="ui interactable-ui transform-controls" visible="false">
-                <!-- Move handles -->
-                <a-entity class="move-handle-x" geometry="primitive: box; width: 0.1; height: 0.02; depth: 0.02"
-                    material="color: red" position="0.5 0 0" dtalk-move-handle="axis: x"></a-entity>
-                <a-entity class="move-handle-y" geometry="primitive: box; width: 0.02; height: 0.1; depth: 0.02"
-                    material="color: green" position="0 0.5 0" dtalk-move-handle="axis: y"></a-entity>
-                <a-entity class="move-handle-z" geometry="primitive: box; width: 0.02; height: 0.02; depth: 0.1"
-                    material="color: blue" position="0 0 0.5" dtalk-move-handle="axis: z"></a-entity>
-            </a-entity>
-        </a-entity>
-
-        <!-- Name Tag Box - Position adjusted upward -->
-        <a-entity id="nametag-box" position="0 3.5 0" billboard="onlyY: true;" layers="mask: 768; recursive: true;">
-            <a-entity
-                slice9="width: 1; height: 0.2; left: 64; top: 64; right: 66; bottom: 66; opacity: 0.4; color: #000000;">
-                <a-entity text=" value: leProf Digital Twin; side: double; textAlign: center; color: white; fontSize: 0.1;
-                    anchorY: center" position="0 0.05 0.001">
+                <!-- Add transform controls UI -->
+                <a-entity class="ui interactable-ui transform-controls" visible="false">
+                    <!-- Move handles -->
+                    <a-entity class="move-handle-x" geometry="primitive: box; width: 0.1; height: 0.02; depth: 0.02"
+                        material="color: red" position="0.5 0 0" dtalk-move-handle="axis: x"></a-entity>
+                    <a-entity class="move-handle-y" geometry="primitive: box; width: 0.02; height: 0.1; depth: 0.02"
+                        material="color: green" position="0 0.5 0" dtalk-move-handle="axis: y"></a-entity>
+                    <a-entity class="move-handle-z" geometry="primitive: box; width: 0.02; height: 0.02; depth: 0.1"
+                        material="color: blue" position="0 0 0.5" dtalk-move-handle="axis: z"></a-entity>
                 </a-entity>
             </a-entity>
-        </a-entity>
+
+            <!-- Name Tag Box - Position adjusted upward -->
+            <a-entity id="nametag-box" position="0 3.5 0" billboard="onlyY: true;" layers="mask: 768; recursive: true;">
+                <a-entity
+                    slice9="width: 1; height: 0.2; left: 64; top: 64; right: 66; bottom: 66; opacity: 0.4; color: #000000;">
+                    <a-entity text=" value: leProf Digital Twin; side: double; textAlign: center; color: white; fontSize: 0.1;
+                    anchorY: center" position="0 0.05 0.001">
+                    </a-entity>
+                </a-entity>
+            </a-entity>
 
     </a-scene>
     <div id="ui-root"></div>
