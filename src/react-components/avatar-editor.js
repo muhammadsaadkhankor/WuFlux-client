@@ -22,31 +22,6 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter';
 import dropdownArrowUrl from "../assets/images/dropdown_arrow.png";
 import dropdownArrow2xUrl from "../assets/images/dropdown_arrow@2x.png";
 
-<<<<<<< HEAD
-import idle from './animations/idle.glb';
-import walk from './animations/walk.glb';
-import walkBack from './animations/walkBack.glb';
-import walkLeft from './animations/walkLeft.glb';
-import walkRight from './animations/walkRight.glb';
-import run from './animations/run.glb';
-import runBack from './animations/runBack.glb';
-import runLeft from './animations/runLeft.glb';
-import runRight from './animations/runRight.glb';
-import fly from './animations/fly.glb';
-
-const animations = {
-  Idle: idle,
-  Walking: walk,
-  WalkingBackwards: walkBack,
-  LeftStrafeWalk: walkLeft,
-  RightStrafeWalk: walkRight,
-  Running: run,
-  RunningBackward: runBack,
-  LeftStrafe: runLeft,
-  RightStrafe: runRight,
-  Flying: fly
-};
-=======
 const animations = {
   Idle: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/idle.glb',
   Walking: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/walk.glb',
@@ -60,7 +35,6 @@ const animations = {
   Flying: 'https://raw.githubusercontent.com/muhammadsaadkhankor/rpm_animations/main/fly.glb'
 };
 
->>>>>>> fda
 
 const AVATARS_API = "/api/v1/avatars";
 
@@ -120,34 +94,28 @@ class GLTFBinarySplitterPlugin {
   }
 }
 
-<<<<<<< HEAD
-async function asyncGltfLoad(gltfLoader, path) {
-  return await new Promise((resolve, reject) => {
-=======
 // Helper function to load GLTF
 async function asyncGltfLoad(gltfLoader, path) {
   return new Promise((resolve, reject) => {
->>>>>>> fda
     gltfLoader.load(path, resolve, undefined, reject);
   });
 }
 
 async function loadAnimations(group, animations) {
   const gltfLoader = new GLTFLoader();
-<<<<<<< HEAD
+
   for (const [name, path] of Object.entries(animations)) {
     const gltf = await asyncGltfLoad(gltfLoader, path);
     gltf.animations[0].name = name;
     group.animations.push(gltf.animations[0]);
   }
-=======
+
   const loadPromises = Object.entries(animations).map(async ([name, url]) => {
     const gltf = await asyncGltfLoad(gltfLoader, url);
     gltf.animations[0].name = name;
     group.animations.push(gltf.animations[0]);
   });
   await Promise.all(loadPromises);
->>>>>>> fda
 }
 
 class AvatarEditor extends Component {
