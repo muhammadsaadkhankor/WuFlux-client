@@ -1,0 +1,151 @@
+.chat-window {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 40%;
+    height: 60%;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(to bottom right, #fff, #f1f1f1);
+    overflow: hidden;
+    margin-bottom: 80px;
+    font-family: 'Arial', sans-serif;
+}
+
+.chat-window .card-header {
+    background: linear-gradient(to right, lightgreen, green);
+    color: black;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-window .card-header .close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.chat-window .card-body {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    background-color: #f8f9fa;
+    border-top: 1px solid #ccc;
+}
+
+.chat-window .messages {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100% - 60px);
+    overflow-y: auto;
+}
+
+.chat-window .message {
+    padding: 10px 15px;
+    margin: 5px 0;
+    border-radius: 15px;
+    max-width: 80%;
+    color: #333;
+    font-size: 14px;
+}
+
+.chat-window .message.self {
+    background: #d1e7dd;
+    align-self: flex-end;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.chat-window .message.other {
+    background: #e1ffc7;
+    align-self: flex-start;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.chat-window .card-footer {
+    padding: 10px;
+    background-color: #f1f1f1;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+    border-top: 1px solid #ccc;
+    display: flex;
+    align-items: flex-end;
+}
+
+.chat-window .input-group {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+}
+
+.chat-window .input-group .message-input {
+    border: none;
+    border-radius: 20px 0 0 20px;
+    padding: 10px;
+    outline: none;
+    flex: 1;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+    border: 1px solid #ccc;
+    resize: none;
+    overflow: hidden;
+    min-height: 40px;
+    max-height: 200px;
+    line-height: 20px;
+}
+
+.chat-window .input-icons {
+    display: flex;
+    margin-left: 7px;
+    align-self: flex-end;
+}
+
+.chat-window .icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    padding: 0;
+    cursor: pointer;
+    color: white;
+}
+
+.chat-window .icon-button.btn-success {
+    background: linear-gradient(to right, #28a745, #218838);
+}
+
+.chat-window .icon-button.btn-info {
+    background: linear-gradient(to right, #28a745, #218838);
+}
+
+.chat-window .icon-button.btn-info:hover,
+.chat-window .icon-button.btn-info.active {
+    background: linear-gradient(to right, #28a745, #218838);
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

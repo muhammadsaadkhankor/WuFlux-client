@@ -1,3 +1,4 @@
+import 'regenerator-runtime/runtime';
 import React, { Component, useEffect } from "react";
 import PropTypes from "prop-types";
 import classNames from "classnames";
@@ -12,6 +13,8 @@ import { canShare } from "../utils/share";
 import styles from "../assets/stylesheets/ui-root.scss";
 import styleUtils from "./styles/style-utils.scss";
 import { ReactAudioContext } from "./wrap-with-audio";
+import { DTalkAvatarButton } from "./ChangeDTAvatar"
+
 import {
   pushHistoryState,
   clearHistoryState,
@@ -28,8 +31,7 @@ import { isIOS } from "../utils/is-mobile";
 import ProfileEntryPanel from "./profile-entry-panel";
 import MediaBrowserContainer from "./media-browser";
 
-import ChatComponent from "./HealthChatMenu";
-
+import ChatComponent from "./AI_TA/AI_TA.js";
 import EntryStartPanel from "./entry-start-panel.js";
 import AvatarEditor from "./avatar-editor";
 import PreferencesScreen from "./preferences-screen.js";
@@ -72,8 +74,10 @@ import { ReactComponent as VRIcon } from "./icons/VR.svg";
 import { ReactComponent as LeaveIcon } from "./icons/Leave.svg";
 import { ReactComponent as EnterIcon } from "./icons/Enter.svg";
 import { ReactComponent as InviteIcon } from "./icons/Invite.svg";
-import { ReactComponent as Third_peron_view } from "./icons/Thid-person-camera.svg"
-import { ReactComponent as DoctorIcon } from "./icons/Doctor.svg";
+// import { ReactComponent as FlipViewIcon } from "./icons/flip.svg";
+import "./stylePoV.css"
+import flipViewIconImage from "../assets/images/flip.png";
+import { ReactComponent as AI_TA_icon } from "./icons/AI_TA.svg";
 
 import hubsLogo from "../assets/images/hubs-logo.png";
 import { PeopleSidebarContainer, userFromPresence } from "./room/PeopleSidebarContainer";
@@ -1457,6 +1461,7 @@ class UIRoot extends Component {
                         }}
                       />
                     )}
+                    
                     {this.state.sidebarId !== "chat" && this.props.hub && (
                       <PresenceLog
                         preset={"InRoom"}
@@ -1666,26 +1671,40 @@ class UIRoot extends Component {
                     )}
                     {entered && (
                       <ToolbarButton
-                        icon={<Third_peron_view />}
-                        label={<FormattedMessage id="toolbar.camera-view" defaultMessage="Change View" />}
-                        onClick={() => {
-                          const cameraMode = AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode;
-                          if (cameraMode === CAMERA_MODE_FIRST_PERSON) {
-                            AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode = CAMERA_MODE_THIRD_PERSON_VIEW;
-                          }
-                          if (cameraMode === CAMERA_MODE_THIRD_PERSON_VIEW) {
-                            AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode = CAMERA_MODE_FIRST_PERSON;
-                          }
-                        }}
-                      />
+                      icon={<img src={flipViewIconImage} alt="Flip View" className="icon-image" />}
+                      label={<FormattedMessage id="toolbar.camera-view" defaultMessage="Change PoV" />}
+                      onClick={() => {
+                        const cameraMode = AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode;
+                        if (cameraMode === CAMERA_MODE_FIRST_PERSON) {
+                          AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode = CAMERA_MODE_THIRD_PERSON_VIEW;
+                        } else if (cameraMode === CAMERA_MODE_THIRD_PERSON_VIEW) {
+                          AFRAME.scenes[0].systems["hubs-systems"].cameraSystem.mode = CAMERA_MODE_FIRST_PERSON;
+                        }
+                      }}
+                    />
                     )}
+
                     {
                     <ToolbarButton
-                    icon={<DoctorIcon />}
-                    label={<FormattedMessage id="toolbar.doctor" defaultMessage="Health Q&A" />}
+                    icon={<AI_TA_icon />}
+                    label={<FormattedMessage id="toolbar.doctor" defaultMessage="DT Chat" />}
                     onClick={() => this.setState({ showHealthChatMenu: true })}
                     />
                   }
+
+                  {this.state.entered && !this.state.dialog && configs.isAdmin() && (
+                      <DTalkAvatarButton 
+                        onAvatarChange={(avatar) => {
+                          console.log("DTalk avatar changed to:", avatar);
+                          this.props.store.update({
+                            preferences: {
+                              dtalkAvatar: avatar.id
+                            }
+                          }); 
+                        }} 
+                      />
+                    )}
+
                     {entered && isMobileVR && (
                       <ToolbarButton
                         className={styleUtils.hideLg}

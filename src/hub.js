@@ -1,3 +1,4 @@
+import 'regenerator-runtime/runtime';
 import {
   getCurrentHubId,
   updateVRHudPresenceCount,
@@ -62,6 +63,10 @@ import Cookies from "js-cookie";
 import { DIALOG_CONNECTION_ERROR_FATAL, DIALOG_CONNECTION_CONNECTED } from "./naf-dialog-adapter";
 import "./change-hub";
 
+// Add this import with your other component imports (around where you have other dtalk components)
+import "./components/dtalk-object-menu-target"
+import "./components/dtalk-object-menu"
+// --------------------------------------------------
 import "./components/scene-components";
 import "./components/mute-mic";
 import "./components/bone-mute-state-indicator";
@@ -139,6 +144,8 @@ import "./components/avatar-audio-source";
 import "./components/avatar-inspect-collider";
 import "./components/video-texture-target";
 import "./components/mirror";
+import "./components/avatar-animation";
+import "./components/DT_Prof_component/frontend_script/Dtalk-combined";
 
 import React from "react";
 import { createRoot } from "react-dom/client";

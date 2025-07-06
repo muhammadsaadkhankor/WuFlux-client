@@ -318,8 +318,9 @@ module.exports = async (env, argv) => {
       extensions: [".ts", ".tsx", ".js", ".jsx"]
     },
     entry: {
+      main: ['regenerator-runtime/runtime', path.join(__dirname, "src", "index.js")],
       support: path.join(__dirname, "src", "support.js"),
-      index: path.join(__dirname, "src", "index.js"),
+      index: ['regenerator-runtime/runtime', path.join(__dirname, "src", "index.js")], // Ensure regenerator-runtime is included here as well
       hub: path.join(__dirname, "src", "hub.js"),
       scene: path.join(__dirname, "src", "scene.js"),
       avatar: path.join(__dirname, "src", "avatar.js"),
@@ -450,6 +451,26 @@ module.exports = async (env, argv) => {
           options: {
             presets: ["@babel/react", ["@babel/env", { targets: { ie: 11 } }]],
             plugins: require("./babel.config").plugins
+          }
+        },
+        {
+          test: /\.jsx?$/,
+          include: [
+            path.resolve(__dirname, 'src'),
+            path.resolve(__dirname, 'node_modules/react-speech-recognition')
+          ],
+          use: {
+            loader: 'babel-loader',
+            options: {
+              presets: [
+                '@babel/preset-env',
+                '@babel/preset-react'
+              ],
+              plugins: [
+                '@babel/plugin-transform-runtime',
+                '@babel/plugin-transform-modules-commonjs'
+              ]
+            }
           }
         },
         // Some JS assets are loaded at runtime and should be copied unmodified and loaded using file-loader
@@ -729,7 +750,8 @@ module.exports = async (env, argv) => {
           POSTGREST_SERVER: process.env.POSTGREST_SERVER,
           UPLOADS_HOST: process.env.UPLOADS_HOST,
           BASE_ASSETS_PATH: process.env.BASE_ASSETS_PATH,
-          APP_CONFIG: appConfig
+          APP_CONFIG: appConfig,
+          REACT_APP_OPENAI_API_KEY: process.env.REACT_APP_OPENAI_API_KEY // Add this line
         })
       })
     ]

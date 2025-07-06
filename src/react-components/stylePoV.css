@@ -1,0 +1,6 @@
+.icon-image {
+    width: 200px; /* Adjust to match the SVG size */
+    height: 51px;
+    border-radius: 50%;
+    object-fit: cover;
+  }

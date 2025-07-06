@@ -1,4 +1,6 @@
+import { AnimationClip } from "three";
 import { paths } from "../systems/userinput/paths";
+
 export const ANIMATIONS = {
   IDLE: "Idle",
   WALKING: "Walking",
@@ -11,83 +13,168 @@ export const ANIMATIONS = {
   RUNNING_RIGHT: "RightStrafe",
   FLYING: "Fly"
 };
-// custom component name avatar animation to re use it
-AFRAME.registerComponent("avatar-animation", {
-  animations: null,
-  clock: null,
-  mixer: null,
-  isMe: false,
-  isMobile: false,
-  schema: {
-    front: { default: 0 },
-    right: { default: 0 }
-  },
+
+AFRAME.registerComponent("avatar-animation-change", {
+  userinput: null,
+  isMobile: AFRAME.utils.device.isMobile(),
+
   init() {
-    this.animations = new Map();
-    this.mixer = new THREE.AnimationMixer(this.el.object3D?.parent || this.el.object3D);
-    this.clock = new THREE.Clock();
     this.userinput = AFRAME.scenes[0].systems.userinput;
-    this.isMe = this.el.closest("#avatar-rig") != null;
-    this.setAnimations(this.el.object3D);
-    this.el.sceneEl.addEventListener("forward_animation", (front, right) => {
-      console.log("forward_animation");
-      if (this.isMe) {
-        this.isMobile = true;
-        this.el.setAttribute("avatar-animation", { front: 4, right: right });
-        // this.walking();
-      }
-    });
-    this.el.sceneEl.addEventListener("stop_animation", (front, right) => {
-      console.log("stop_animation");
-      if (this.isMe) {
-        this.el.setAttribute("avatar-animation", { front: 0, right: right });
-        // this.idle();
-      }
-    });
+    this.lastPosition = new THREE.Vector3();
+    this.currentPosition = new THREE.Vector3();
+    this.movementVector = new THREE.Vector3();
   },
+
   tick() {
-    this.mixer.update(this.clock.getDelta());
-    if (this.isMe && !this.isMobile && this.userinput.get(paths.actions.characterAcceleration)) {
-      const [right, front] = this.userinput.get(paths.actions.characterAcceleration);
-      this.el.setAttribute("avatar-animation", { front, right });
+    if (this.isMobile) {
+      this.handleMobileAnimation();
+    } else {
+      this.handleDesktopAnimation();
     }
   },
-  update() {
-    if (this.isIdle()) return this.idle();
-    this.walking();
+
+  handleDesktopAnimation() {
+    const vector = this.userinput.get(paths.actions.characterAcceleration);
+    const boost = this.userinput.get(paths.actions.boost);
+
+    if (vector) {
+      const [right, front] = vector;
+      const isRunning = boost || Math.abs(right) > 1 || Math.abs(front) > 1;
+
+      if (front === 0 && right === 0) {
+        this.setCurrentAnimation(ANIMATIONS.IDLE);
+      } else if (Math.abs(front) < Math.abs(right)) {
+        if (right > 0) {
+          this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_RIGHT : ANIMATIONS.WALKING_RIGHT);
+        } else {
+          this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_LEFT : ANIMATIONS.WALKING_LEFT);
+        }
+      } else {
+        if (front > 0) {
+          this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING : ANIMATIONS.WALKING);
+        } else {
+          this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_BACKWARD : ANIMATIONS.WALKING_BACKWARD);
+        }
+      }
+    }
   },
-  idle() {
-    this.resetAll(ANIMATIONS.IDLE);
-    this.setEffectiveWeight(ANIMATIONS.IDLE, 1);
+
+  handleMobileAnimation() {
+    this.el.object3D.getWorldPosition(this.currentPosition);
+    this.movementVector.subVectors(this.currentPosition, this.lastPosition);
+    
+    const movementMagnitude = this.movementVector.length();
+    const isMoving = movementMagnitude > 0.0005;
+    const walkThreshold = 0.004;
+    const runThreshold = 0.012;
+    
+    let isRunning = movementMagnitude > runThreshold;
+    let isWalking = movementMagnitude > walkThreshold;
+    
+    if (isMoving) {
+      const cameraDirection = new THREE.Vector3();
+      this.el.sceneEl.camera.getWorldDirection(cameraDirection);
+      
+      const angle = this.movementVector.angleTo(cameraDirection);
+      const cross = new THREE.Vector3().crossVectors(cameraDirection, this.movementVector);
+      const isLeft = cross.y > 0;
+      
+      if (angle < Math.PI / 8) {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING : ANIMATIONS.WALKING);
+      } else if (angle > 7 * Math.PI / 8) {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_BACKWARD : ANIMATIONS.WALKING_BACKWARD);
+      } else if (isLeft) {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_LEFT : ANIMATIONS.WALKING_LEFT);
+      } else {
+        this.setCurrentAnimation(isRunning ? ANIMATIONS.RUNNING_RIGHT : ANIMATIONS.WALKING_RIGHT);
+      }
+    } else {
+      this.setCurrentAnimation(ANIMATIONS.IDLE);
+    }
+    
+    this.lastPosition.copy(this.currentPosition);
   },
-  resetAll(...ignore) {
-    this.animations.forEach(animation => {
-      if (ignore.includes(animation.getClip().name)) return;
-      animation.setEffectiveWeight(0);
-    });
+
+  setCurrentAnimation(animationName) {
+    const attrs = this.el.getAttribute("networked-avatar");
+    if (attrs.avatar_pose !== animationName) {
+      this.el.setAttribute("networked-avatar", { avatar_pose: animationName });
+    }
+  }
+});
+
+AFRAME.registerComponent("avatar-animation-play", {
+  animations: null,
+  mixer: null,
+  currentClip: null,
+  
+  init() {
+    this.animations = this.findAnimations();
+    this.avatarRoot = this.findAvatarRoot();
+    this.mixer = new THREE.AnimationMixer(this.avatarRoot);
+    this.networkedAvatar = this.findNetworkAvatarEl();
   },
-  isIdle() {
-    return this.data.front === 0 && this.data.right === 0;
+
+  remove() {
+    if (this.mixer) {
+      this.mixer.stopAllAction();
+      if (this.avatarRoot) {
+        this.mixer.uncacheRoot(this.avatarRoot);
+      }
+    }
   },
-  walking() {
-    [
-      [ANIMATIONS.WALKING, this.data.front],
-      [ANIMATIONS.WALKING_BACKWARD, -this.data.front],
-      [ANIMATIONS.WALKING_LEFT, -this.data.right],
-      [ANIMATIONS.WALKING_RIGHT, this.data.right]
-    ].forEach(([animationName, value]) => this.setEffectiveWeight(animationName, value));
+
+  findNetworkAvatarEl() {
+    let currentObject = this.el;
+    while (!(currentObject.components && currentObject.components["networked-avatar"])) {
+      currentObject = currentObject.parentEl;
+      if (!currentObject) return null;
+    }
+    return currentObject;
   },
-  setAnimations(object3D) {
-    if (object3D.parent == null) return;
-    if (object3D.animations.length === 0) return this.setAnimations(object3D.parent);
-    object3D.animations.forEach(animation => {
-      this.animations.set(animation.name, this.mixer.clipAction(animation));
-      this.animations.get(animation.name).play();
-      this.setEffectiveWeight(animation.name, 0);
-    });
-    this.setEffectiveWeight(ANIMATIONS.IDLE, 1);
+
+  findAvatarRoot() {
+    let currentObject = this.el.object3D;
+    while (currentObject && currentObject.name !== "AvatarRoot") {
+      currentObject = currentObject.parent;
+    }
+    return currentObject;
   },
-  setEffectiveWeight(animationName, weight) {
-    this.animations.get(animationName)?.setEffectiveWeight(weight);
+
+  findAnimations() {
+    let currentObject = this.el.object3D;
+    while (currentObject && currentObject.animations.length === 0) {
+      currentObject = currentObject.parent;
+    }
+    return currentObject ? currentObject.animations : [];
+  },
+
+  playAnimation(animationName) {
+    if (!this.animations || this.animations.length === 0) return;
+    
+    const newClip = AnimationClip.findByName(this.animations, animationName);
+    if (!newClip || this.currentClip === newClip) return;
+    
+    const previousAction = this.mixer.clipAction(this.currentClip);
+    const newAction = this.mixer.clipAction(newClip);
+    
+    if (previousAction) {
+      previousAction.crossFadeTo(newAction, 0.2, false);
+    }
+    
+    newAction.reset().setEffectiveWeight(1).setLoop(THREE.LoopRepeat);
+    newAction.timeScale = animationName.includes("RUNNING") ? 1.5 : 1;
+    newAction.play();
+    
+    this.currentClip = newClip;
+  },
+
+  tick(t, dt) {
+    if (this.mixer) this.mixer.update(dt / 1000);
+    
+    const attrs = this.networkedAvatar.getAttribute("networked-avatar");
+    if (this.currentClip !== attrs.avatar_pose) {
+      this.playAnimation(attrs.avatar_pose);
+    }
   }
 });

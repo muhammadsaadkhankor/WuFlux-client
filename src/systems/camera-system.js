@@ -279,6 +279,21 @@ export class CameraSystem {
 
     this.mode = NEXT_MODES[this.mode] || 0;
   }
+  setMode(cameraMode) {
+    if (cameraMode > CAMERA_MODE_THIRD_PERSON_VIEW || cameraMode < 0 || cameraMode == this.mode) return;
+    const vrMode = AFRAME.scenes[0].is("vr-mode") || AFRAME.utils.device.isMobileVR();
+    const mode = vrMode ? CAMERA_MODE_FIRST_PERSON : cameraMode; // do not change mode, if user is in VR mode
+
+    this.mode = mode;
+
+    if (this.mode == CAMERA_MODE_THIRD_PERSON_VIEW) {
+      this.viewingCamera.layers.disable(Layers.CAMERA_LAYER_FIRST_PERSON_ONLY);
+      this.viewingCamera.layers.enable(Layers.CAMERA_LAYER_THIRD_PERSON_ONLY);
+    } else {
+      this.viewingCamera.layers.disable(Layers.CAMERA_LAYER_THIRD_PERSON_ONLY);
+      this.viewingCamera.layers.enable(Layers.CAMERA_LAYER_FIRST_PERSON_ONLY);
+    }
+  }
 
   inspect(obj, distanceMod, fireChangeEvent = true) {
     this.verticalDelta = 0;
@@ -456,7 +471,9 @@ export class CameraSystem {
       }
       if (!this.enteredScene && entered) {
         this.enteredScene = true;
-        this.mode = CAMERA_MODE_FIRST_PERSON;
+        // this.mode = CAMERA_MODE_FIRST_PERSON;
+        const thirdPersonEnabled = window.APP.store.state.preferences.enableThirdPersonView;
+        this.setMode(thirdPersonEnabled ? CAMERA_MODE_THIRD_PERSON_VIEW : CAMERA_MODE_FIRST_PERSON);
       }
       this.avatarPOVRotator = this.avatarPOVRotator || this.avatarPOV.components["pitch-yaw-rotator"];
       this.viewingCameraRotator = this.viewingCameraRotator || this.viewingCamera.el.components["pitch-yaw-rotator"];
@@ -508,6 +525,12 @@ export class CameraSystem {
         } else {
           this.avatarPOV.object3D.updateMatrices();
           this.avatarPOV.object3D.matrixWorld.decompose(position, quat, scale);
+          
+          // Move the camera forward relative to the avatar
+          const forward = new THREE.Vector3(0, 0, -0.3);  // Adjust this value as needed
+          forward.applyQuaternion(quat);
+          position.add(forward);
+      
           tmpMat.compose(position, quat, V_ONE);
           setMatrixWorld(this.viewingCamera, tmpMat);
         }
@@ -571,26 +594,25 @@ export class CameraSystem {
             panY
           );
         }
+      } else if (this.mode === CAMERA_MODE_THIRD_PERSON_VIEW) {
+        this.viewingCameraRotator.on = false;
+        const translation = new THREE.Matrix4().makeTranslation(0, 0, 2.2);
+        this.avatarRig.object3D.updateMatrices();
+        setMatrixWorld(this.viewingRig.object3D, this.avatarRig.object3D.matrixWorld);
+        if (scene.is("vr-mode")) {
+          this.viewingCamera.updateMatrices();
+          setMatrixWorld(this.avatarPOV.object3D, this.viewingCamera.matrixWorld);
+        } else {
+          this.avatarPOV.object3D.updateMatrices();
+          setMatrixWorld(this.viewingCamera, this.avatarPOV.object3D.matrixWorld.multiply(translation));
+        }
+
+        this.avatarRig.object3D.updateMatrices();
+        this.viewingRig.object3D.matrixWorld.copy(this.avatarRig.object3D.matrixWorld);
+        setMatrixWorld(this.viewingRig.object3D, this.viewingRig.object3D.matrixWorld);
+        this.avatarPOV.object3D.quaternion.copy(this.viewingCamera.quaternion);
+        this.avatarPOV.object3D.matrixNeedsUpdate = true;
       }
-      // else if (this.mode === CAMERA_MODE_THIRD_PERSON_VIEW) {
-      //   this.viewingCameraRotator.on = false;
-      //   // scrollYdelta goes here
-      //   translation.makeTranslation(0, 0.4, 1.6);
-      //   this.avatarRig.object3D.updateMatrices();
-      //   setMatrixWorld(this.viewingRig.object3D, this.avatarRig.object3D.matrixWorld);
-      //   if (scene.is("vr-mode")) {
-      //     this.viewingCamera.updateMatrices();
-      //     setMatrixWorld(this.avatarPOV.object3D, this.viewingCamera.matrixWorld);
-      //   } else {
-      //     this.avatarPOV.object3D.updateMatrices();
-      //     setMatrixWorld(this.viewingCamera, this.avatarPOV.object3D.matrixWorld.multiply(translation));
-      //   }
-      //   this.avatarRig.object3D.updateMatrices();
-      //   this.viewingRig.object3D.matrixWorld.copy(this.avatarRig.object3D.matrixWorld);
-      //   setMatrixWorld(this.viewingRig.object3D, this.viewingRig.object3D.matrixWorld);
-      //   this.avatarPOV.object3D.quaternion.copy(this.viewingCamera.quaternion);
-      //   this.avatarPOV.object3D.matrixNeedsUpdate = true;
-      // }
     };
   })();
 }
