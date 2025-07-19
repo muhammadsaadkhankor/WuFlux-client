@@ -40,6 +40,16 @@ const ChatComponent = ({ onClose }) => {
         }
     }, [transcript, isListening]);
 
+    // Fix 1: Stop listening when newMessage changes
+    useEffect(() => {
+        if (isListening && newMessage.trim() && !transcript) {
+            // If we're listening but newMessage has content and transcript is empty,
+            // it means the user typed something while listening
+            SpeechRecognition.stopListening();
+            setIsListening(false);
+        }
+    }, [newMessage, isListening, transcript]);
+
     useEffect(() => {
         if (textareaRef.current) {
             textareaRef.current.style.height = 'auto';
@@ -335,13 +345,20 @@ const handleDtalkResponse = async (response) => {
 
     const debouncedSendMessage = useCallback(debounce(sendMessage, 300), []);
 
+    // Fix 3: Update the send button handler to also stop listening if active
     const handleSendMessage = useCallback((message) => {
         if (message.trim() && !isLoading) {
+            // Stop listening if it's active
+            if (isListening) {
+                SpeechRecognition.stopListening();
+                setIsListening(false);
+            }
+            
             setNewMessage('');
             resetTranscript();
             debouncedSendMessage(message);
         }
-    }, [debouncedSendMessage, isLoading, resetTranscript]);
+    }, [debouncedSendMessage, isLoading, resetTranscript, isListening]);
 
     const handleKeyDown = (event) => {
         if (event.key === 'Enter' && !event.shiftKey) {
@@ -350,31 +367,17 @@ const handleDtalkResponse = async (response) => {
         }
     };
 
+    // Fix 2: Modify the handleMicrophoneToggle to handle the state properly
     const handleMicrophoneToggle = async () => {
         if (isListening) {
+            // Stop listening
             SpeechRecognition.stopListening();
             setIsListening(false);
             
-            if (transcript) {
-                try {
-                    setIsLoading(true);
-                    const response = await sendAudioToDtalk(transcript);
-                    if (response.messages?.length > 0) {
-                        // Add user message to chat
-                        setMessages(prevMessages => [...prevMessages, { text: transcript, self: true }]);
-                        // Add AI response to chat
-                        setMessages(prevMessages => [...prevMessages, { text: response.messages[0].text, self: false }]);
-                        
-                        await handleDtalkResponse(response);
-                    }
-                } catch (error) {
-                    console.error("Error:", error);
-                    setError(error.message);
-                } finally {
-                    setIsLoading(false);
-                }
-            }
+            // Don't send automatically - just keep the transcript in newMessage
+            // User can now see it and decide to send or re-record
         } else {
+            // Start listening
             setNewMessage('');
             resetTranscript();
             SpeechRecognition.startListening({ continuous: true });
@@ -445,7 +448,8 @@ const handleDtalkResponse = async (response) => {
                         >
                             {voiceEnabled ? <FaVolumeUp /> : <FaVolumeMute />}
                         </button>
-                        {newMessage.trim() ? (
+                        {/* Fix 4: Update the UI to show mic button state more clearly */}
+                        {(newMessage.trim() && !isListening) ? (
                             <button 
                                 id="send-button"
                                 className="btn btn-success icon-button" 
@@ -458,10 +462,11 @@ const handleDtalkResponse = async (response) => {
                         ) : (
                             <button
                                 id="microphone-button"
-                                className={`btn btn-info icon-button ${isListening ? 'active' : ''}`}
+                                className={`btn btn-info icon-button ${isListening ? 'active recording' : ''}`}
                                 onClick={handleMicrophoneToggle}
                                 disabled={isLoading}
-                                aria-label={isListening ? "Stop listening" : "Start listening"}
+                                aria-label={isListening ? "Stop recording" : "Start recording"}
+                                title={isListening ? "Recording... Click to stop" : "Click to start recording"}
                             >
                                 <FaMicrophone />
                             </button>
