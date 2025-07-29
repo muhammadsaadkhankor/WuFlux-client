@@ -1,4 +1,4 @@
-const DTALK_BACKEND_URL = "http://localhost:3000";
+const DTALK_BACKEND_URL = "https://hubs.local:3000";
 
 export async function sendToDtalk(message) {
   try {
