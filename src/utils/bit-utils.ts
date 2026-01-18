@@ -69,6 +69,8 @@ export function findChildWithComponent(world: HubsWorld, component: Component, e
   }
 }
 const forceNewLoader = qsTruthy("newLoader");
+const disableNewLoader = qsTruthy("disableNewLoader");
 export function shouldUseNewLoader() {
-  return forceNewLoader || APP.hub?.user_data?.hubsUseNewLoader;
+  if (disableNewLoader) return false;
+  return forceNewLoader || APP.hub?.user_data?.hubsUseNewLoader || true;
 }
