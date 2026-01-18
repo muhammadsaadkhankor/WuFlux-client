@@ -1,3 +1,16 @@
+// ===================================================================
+// AI TEACHING ASSISTANT - RAG MODEL INTEGRATION
+// ===================================================================
+// This chat component now uses a custom RAG (Retrieval-Augmented Generation) model
+// instead of ChatGPT for generating responses. The RAG model provides answers
+// based on a custom knowledge base running on localhost:5001.
+// 
+// Key Changes:
+// - Backend now routes to RAG model API (mcr_gbg0mjkczwjfsjcv28k3lb)
+// - Responses are generated from custom knowledge base
+// - Maintains all existing dtalk NPC animation and emotion features
+// ===================================================================
+
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { debounce } from 'lodash';
 import 'bootstrap/dist/css/bootstrap.min.css';
