@@ -621,28 +621,32 @@ export async function resolveMediaInfo(urlString) {
 
   // We want to resolve and proxy some hubs urls, like rooms and scene links,
   // but want to avoid proxying assets in order for this to work in dev environments
-  const isLocalModelAsset =
-    isNonCorsProxyDomain(url.hostname) && (guessContentType(url.href) || "").startsWith("model/gltf");
+  const isLocalAsset = isNonCorsProxyDomain(url.hostname);
 
-  if (url.protocol != "data:" && url.protocol != "hubs:" && !isLocalModelAsset) {
-    const response = await resolveUrl(url.href);
-    canonicalUrl = response.origin;
-    if (canonicalUrl.startsWith("//")) {
-      canonicalUrl = `${location.protocol}${canonicalUrl}`;
+  if (url.protocol != "data:" && url.protocol != "hubs:" && !isLocalAsset) {
+    try {
+      const response = await resolveUrl(url.href);
+      canonicalUrl = response.origin;
+      if (canonicalUrl.startsWith("//")) {
+        canonicalUrl = `${location.protocol}${canonicalUrl}`;
+      }
+
+      canonicalAudioUrl = response.origin_audio;
+      if (canonicalAudioUrl && canonicalAudioUrl.startsWith("//")) {
+        canonicalAudioUrl = location.protocol + canonicalAudioUrl;
+      }
+
+      contentType = (response.meta && response.meta.expected_content_type) || contentType;
+      thumbnail = response.meta && response.meta.thumbnail && proxiedUrlFor(response.meta.thumbnail);
+    } catch (error) {
+      console.warn("Failed to resolve media URL, using direct URL:", error);
+      // Fall back to using the URL directly if resolution fails
     }
-
-    canonicalAudioUrl = response.origin_audio;
-    if (canonicalAudioUrl && canonicalAudioUrl.startsWith("//")) {
-      canonicalAudioUrl = location.protocol + canonicalAudioUrl;
-    }
-
-    contentType = (response.meta && response.meta.expected_content_type) || contentType;
-    thumbnail = response.meta && response.meta.thumbnail && proxiedUrlFor(response.meta.thumbnail);
   }
 
   const accessibleUrl = proxiedUrlFor(canonicalUrl);
   if (!contentType) {
-    contentType = guessContentType(canonicalUrl) || (await fetchContentType(accessibleUrl));
+    contentType = guessContentType(canonicalUrl) || (await fetchContentType(accessibleUrl).catch(() => guessContentType(canonicalUrl)));
   }
 
   // TODO we should probably just never return "application/octet-stream" as expectedContentType, since its not really useful
