@@ -969,12 +969,11 @@
                 </a-entity>
 
                 <!-- NAMETAG - NOW INSIDE THE AVATAR AS A CHILD -->
-                <a-entity id="nametag-box" position="0 2 0" billboard="onlyY: true;"
-                    layers="mask: 768; recursive: true;">
+                <a-entity id="nametag-box" position="0 2 0" billboard="onlyY: true;">
                     <a-entity
                         slice9="width: 1; height: 0.2; left: 64; top: 64; right: 66; bottom: 66; opacity: 0.4; color: #000000;">
                         <a-entity
-                            text="value: leProf Digital Twin; side: double; textAlign: center; color: white; fontSize: 0.1; anchorY: center"
+                            text="value: leProf; side: double; textAlign: center; color: white; fontSize: 0.1; anchorY: center"
                             position="0 0.05 0.001">
                         </a-entity>
                     </a-entity>
@@ -985,27 +984,6 @@
     </a-scene>
     <div id="ui-root"></div>
     <div id="preload-overlay"></div>
-    <script>
-        AFRAME.registerComponent('follow-avatar', {
-            schema: {
-                yOffset: { type: 'number', default: 1.5 } // Increased Y offset default value
-            },
-
-            tick: function () {
-                let avatar = document.getElementById('dtalk-npc');
-                let nametagBox = document.getElementById('nametag-box');
-
-                if (avatar && nametagBox) {
-                    let avatarPos = avatar.object3D.position;
-                    let yOffset = this.data.yOffset; // Get Y offset value
-                    nametagBox.object3D.position.set(avatarPos.x, avatarPos.y + yOffset + 1, avatarPos.z);
-                }
-            }
-        });
-
-        // Attach the component to the nametag box with a higher Y offset
-        document.getElementById('nametag-box').setAttribute('follow-avatar', 'yOffset: 1.0'); // Increased this value to raise the nametag
-    </script>
 </body>
 
 </html>
