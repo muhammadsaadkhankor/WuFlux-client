@@ -164,13 +164,7 @@
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
   border: 2px solid rgba(6, 182, 212, 0.3);
-  transition: all 0.4s ease;
-}
-
-.hero-card:hover {
-  transform: translateY(-10px) scale(1.02);
-  box-shadow: 0 30px 80px rgba(6, 182, 212, 0.3);
-  border-color: var(--color-primary);
+  pointer-events: none;
 }
 
 .hero-card img {
@@ -179,11 +173,6 @@
   display: block;
   aspect-ratio: 3/2;
   object-fit: cover;
-  transition: transform 0.4s ease;
-}
-
-.hero-card:hover img {
-  transform: scale(1.05);
 }
 
 .hero-overlay {
@@ -194,11 +183,6 @@
   bottom: 0;
   background: linear-gradient(180deg, rgba(6, 182, 212, 0.1) 0%, rgba(15, 23, 42, 0.6) 100%);
   opacity: 0.8;
-  transition: opacity 0.4s ease;
-}
-
-.hero-card:hover .hero-overlay {
-  opacity: 0.6;
 }
 
 @media (min-width: 768px) {
