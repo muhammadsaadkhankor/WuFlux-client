@@ -542,13 +542,14 @@ const ChatComponent = ({ onClose }) => {
 
     const sendMessage = async (message) => {
         if (!isLoading) {
+            // Add user message to chat IMMEDIATELY
+            setMessages(prevMessages => [...prevMessages, { text: message, self: true }]);
+            
             setIsLoading(true);
             setError(null);
             try {
                 const dtalkResponse = await sendToDtalk(message);
                 if (dtalkResponse.messages?.length > 0) {
-                    // Add user message to chat
-                    setMessages(prevMessages => [...prevMessages, { text: message, self: true }]);
                     // Add AI response to chat
                     setMessages(prevMessages => [...prevMessages, { text: dtalkResponse.messages[0].text, self: false }]);
                     
