@@ -64,9 +64,9 @@ function HeroSection() {
         <div className="hero-content">
           <h1>Welcome to the Future of Learning</h1>
           <p>
-            {/* WudFlux is a cutting-edge web-based metaverse platform that enables immersive virtual environments, real-time collaboration, 
+            {/* WuFlux is a cutting-edge web-based metaverse platform that enables immersive virtual environments, real-time collaboration, 
             and natural interaction with AI-powered intelligent avatars, all accessible directly through the browser. */}
-            WudFlux is a cutting-edge web-based metaverse platform that enables immersive virtual environments, real-time collaboration, and natural interaction with AI-powered intelligent avatars, providing a seamless, 
+            WuFlux is a cutting-edge web-based metaverse platform that enables immersive virtual environments, real-time collaboration, and natural interaction with AI-powered intelligent avatars, providing a seamless, 
             high-performance gateway to digital education and social connection all accessible directly through the browser.
           </p>
           <div className="hero-buttons">

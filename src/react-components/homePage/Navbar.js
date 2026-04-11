@@ -128,7 +128,7 @@
 // export default Navbar;
 
 
-// Updated Navbar for WudFlux
+// Updated Navbar for WuFlux
 
 // import React, { useState } from 'react';
 // import './style/Navbar.css';
@@ -145,8 +145,8 @@
 //   return (
 //     <nav className="navbar">
 //       <div className="container navbar-container">
-//         <a href="#" className="navbar-logo" aria-label="WudFlux Home">
-//           WudFlux
+//         <a href="#" className="navbar-logo" aria-label="WuFlux Home">
+//           WuFlux
 //         </a>
 
 //         <button
@@ -249,8 +249,8 @@ function Navbar() {
     <>
       <nav className="navbar">
         <div className="container navbar-container">
-          <a href="/" className="navbar-logo" aria-label="WudFlux Home">
-            WudFlux
+          <a href="/" className="navbar-logo" aria-label="WuFlux Home">
+            WuFlux
           </a>
 
           <button

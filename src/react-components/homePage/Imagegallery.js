@@ -273,7 +273,7 @@
 //     <section className="gallery">
 //       <div className="container">
 //         <div className="gallery-header">
-//           <h2>Explore WudFlux Features</h2>
+//           <h2>Explore WuFlux Features</h2>
 //           <p>Discover the tools and spaces that power next-generation education</p>
 //         </div>
 
@@ -387,7 +387,7 @@ function ImageGallery() {
     <section className="gallery">
       <div className="container">
         <div className="gallery-header">
-          <h2>Explore WudFlux Features</h2>
+          <h2>Explore WuFlux Features</h2>
           <p>Discover the tools and spaces that power next-generation education</p>
         </div>
 

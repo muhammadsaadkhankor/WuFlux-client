@@ -47,7 +47,7 @@ function Footer() {
     <footer id="about-us" className="footer">
       <div className="container footer-container">
         <div className="footer-column">
-          <h3 className="footer-logo">WudFlux</h3>
+          <h3 className="footer-logo">WuFlux</h3>
           <p className="footer-mission">
             Transforming learning and collaboration through immersive, 
             web-based metaverse experiences, real-time interaction, and 
@@ -80,7 +80,7 @@ function Footer() {
 
       <div className="footer-bottom">
         <div className="container">
-          <p>&copy; {new Date().getFullYear()} WudFlux. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} WuFlux. All rights reserved.</p>
         </div>
       </div>
     </footer>
