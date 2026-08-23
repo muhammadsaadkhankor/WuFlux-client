@@ -164,12 +164,12 @@
     left: 50%;
     transform: translateX(-50%);
     background: rgba(0, 0, 0, 0.72);
-    color: #00ff88;
+    color: #ff6a00;
     font-size: 13px;
     font-weight: 600;
     padding: 7px 18px;
     border-radius: 20px;
-    border: 1px solid #00ff88;
+    border: 1px solid #ff6a00;
     pointer-events: none;
     white-space: nowrap;
     z-index: 9999;

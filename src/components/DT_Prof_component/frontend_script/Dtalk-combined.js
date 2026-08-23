@@ -1808,7 +1808,7 @@ AFRAME.registerComponent("dtalk-npc-spawn-anchor", {
 AFRAME.registerComponent("dtalk-proximity-zone", {
   schema: {
     radius:       { default: 3.0 },   // metres — interaction radius
-    ringColor:    { default: "#00ff88" },
+    ringColor:    { default: "#ff6a00" },
     pulseSpeed:   { default: 1.2 }    // ring pulse cycles per second
   },
 
