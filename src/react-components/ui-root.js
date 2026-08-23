@@ -195,6 +195,7 @@ class UIRoot extends Component {
     linkCodeCancel: null,
     miniInviteActivated: false,
     showHealthChatMenu: false,
+    dtalkNearNPC: false,
 
     didConnectToNetworkedScene: false,
     noMoreLoadingUpdates: false,
@@ -325,6 +326,8 @@ class UIRoot extends Component {
     window.addEventListener("idle_detected", this.onIdleDetected);
     window.addEventListener("activity_detected", this.onActivityDetected);
     window.addEventListener("focus_chat", this.onFocusChat);
+    this.props.scene.addEventListener("dtalk-npc-enter", this.onDtalkEnter);
+    this.props.scene.addEventListener("dtalk-npc-exit", this.onDtalkExit);
     document.querySelector(".a-canvas").addEventListener("mouseup", () => {
       if (this.state.showShareDialog) {
         this.setState({ showShareDialog: false });
@@ -431,7 +434,13 @@ class UIRoot extends Component {
     window.removeEventListener("idle_detected", this.onIdleDetected);
     window.removeEventListener("activity_detected", this.onActivityDetected);
     window.removeEventListener("focus_chat", this.onFocusChat);
+    this.props.scene.removeEventListener("dtalk-npc-enter", this.onDtalkEnter);
+    this.props.scene.removeEventListener("dtalk-npc-exit", this.onDtalkExit);
   }
+
+  onDtalkEnter = () => this.setState({ dtalkNearNPC: true });
+
+  onDtalkExit = () => this.setState({ dtalkNearNPC: false, showHealthChatMenu: false });
 
   storeUpdated = () => {
     this.forceUpdate();
@@ -1688,7 +1697,9 @@ class UIRoot extends Component {
                     <ToolbarButton
                     icon={<AI_TA_icon />}
                     label={<FormattedMessage id="toolbar.doctor" defaultMessage="DT Chat" />}
-                    onClick={() => this.setState({ showHealthChatMenu: true })}
+                    onClick={() => this.state.dtalkNearNPC && this.setState({ showHealthChatMenu: true })}
+                    className={!this.state.dtalkNearNPC ? "dtalk-btn-disabled" : ""}
+                    title={!this.state.dtalkNearNPC ? "Move closer to the NPC to chat" : "Open DT Chat"}
                     />
                   }
 

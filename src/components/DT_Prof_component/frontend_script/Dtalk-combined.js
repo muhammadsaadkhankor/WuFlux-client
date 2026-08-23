@@ -1795,3 +1795,157 @@ AFRAME.registerComponent("dtalk-npc-spawn-anchor", {
     }
   }
 });
+
+// ---------------------------------------------------------------------------
+// dtalk-proximity-zone
+// Renders an animated ground ring around the NPC and gates the DT Chat UI
+// to only open when the local avatar is within `radius` metres.
+//
+// Emits on sceneEl:
+//   "dtalk-npc-enter"  — player walked into the zone
+//   "dtalk-npc-exit"   — player walked out of the zone
+// ---------------------------------------------------------------------------
+AFRAME.registerComponent("dtalk-proximity-zone", {
+  schema: {
+    radius:       { default: 3.0 },   // metres — interaction radius
+    ringColor:    { default: "#00ff88" },
+    pulseSpeed:   { default: 1.2 }    // ring pulse cycles per second
+  },
+
+  init() {
+    this._inside      = false;
+    this._hintVisible = false;
+    this._hintEl      = null;
+    this._ringMesh    = null;
+    this._avatarRig   = null;
+    this._tmpNPC      = new THREE.Vector3();
+    this._tmpAvatar   = new THREE.Vector3();
+    this._clock       = 0;
+
+    this._buildRing();
+    this._buildHint();
+  },
+
+  _buildHint() {
+    const el = document.createElement("div");
+    el.id = "dtalk-proximity-hint";
+    el.textContent = "Move closer to chat with the NPC";
+    el.style.display = "none";
+    document.body.appendChild(el);
+    this._hintEl = el;
+  },
+
+  _showHint(show) {
+    if (!this._hintEl || this._hintVisible === show) return;
+    this._hintVisible = show;
+    this._hintEl.style.display = show ? "block" : "none";
+  },
+
+  _buildRing() {
+    const { radius, ringColor } = this.data;
+
+    // Outer ring geometry (torus lying flat on XZ plane)
+    const geo = new THREE.TorusGeometry(radius, 0.04, 8, 64);
+    geo.applyMatrix4(new THREE.Matrix4().makeRotationX(Math.PI / 2)); // lay flat
+
+    const mat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(ringColor),
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false
+    });
+
+    this._ringMesh = new THREE.Mesh(geo, mat);
+    this._ringMesh.position.y = 0.02; // just above floor
+    this._ringMesh.renderOrder = 999;
+    this.el.object3D.add(this._ringMesh);
+
+    // Inner filled disc — subtle ground highlight
+    const discGeo = new THREE.CircleGeometry(radius, 64);
+    discGeo.applyMatrix4(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
+    const discMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(ringColor),
+      transparent: true,
+      opacity: 0.06,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const disc = new THREE.Mesh(discGeo, discMat);
+    disc.position.y = 0.01;
+    disc.renderOrder = 998;
+    this._discMesh = disc;
+    this.el.object3D.add(disc);
+  },
+
+  tick(t, dt) {
+    if (!this._ringMesh) return;
+
+    // Lazy-resolve avatar rig
+    if (!this._avatarRig) {
+      this._avatarRig = document.getElementById("avatar-rig");
+      if (!this._avatarRig) return;
+    }
+
+    // Pulse animation — scale ring between 0.92 and 1.0
+    this._clock += (dt / 1000) * this.data.pulseSpeed * Math.PI * 2;
+    const pulse = 0.96 + Math.sin(this._clock) * 0.04;
+    this._ringMesh.scale.set(pulse, pulse, pulse);
+
+    // Opacity breathe
+    const opacity = 0.55 + Math.sin(this._clock) * 0.30;
+    this._ringMesh.material.opacity = opacity;
+
+    // Distance check
+    this.el.object3D.updateMatrices();
+    this.el.object3D.getWorldPosition(this._tmpNPC);
+
+    this._avatarRig.object3D.updateMatrices();
+    this._avatarRig.object3D.getWorldPosition(this._tmpAvatar);
+
+    // Ignore Y — horizontal distance only
+    const dx = this._tmpAvatar.x - this._tmpNPC.x;
+    const dz = this._tmpAvatar.z - this._tmpNPC.z;
+    const distSq = dx * dx + dz * dz;
+    const radiusSq = this.data.radius * this.data.radius;
+
+    const nowInside = distSq <= radiusSq;
+    // Show hint when player is within 2× radius but not yet inside
+    const hintRadiusSq = (this.data.radius * 2) * (this.data.radius * 2);
+    this._showHint(!nowInside && distSq <= hintRadiusSq);
+
+    if (nowInside && !this._inside) {
+      this._inside = true;
+      this._showHint(false);
+      // Brighten ring when inside
+      this._ringMesh.material.color.set("#ffffff");
+      this._discMesh.material.opacity = 0.12;
+      this.el.sceneEl.emit("dtalk-npc-enter", { distance: Math.sqrt(distSq) });
+      console.log("[dtalk-proximity-zone] Player entered NPC zone");
+    } else if (!nowInside && this._inside) {
+      this._inside = false;
+      this._ringMesh.material.color.set(this.data.ringColor);
+      this._discMesh.material.opacity = 0.06;
+      this.el.sceneEl.emit("dtalk-npc-exit", { distance: Math.sqrt(distSq) });
+      console.log("[dtalk-proximity-zone] Player exited NPC zone");
+    }
+  },
+
+  remove() {
+    if (this._hintEl) {
+      this._hintEl.remove();
+      this._hintEl = null;
+    }
+    if (this._ringMesh) {
+      this.el.object3D.remove(this._ringMesh);
+      this._ringMesh.geometry.dispose();
+      this._ringMesh.material.dispose();
+      this._ringMesh = null;
+    }
+    if (this._discMesh) {
+      this.el.object3D.remove(this._discMesh);
+      this._discMesh.geometry.dispose();
+      this._discMesh.material.dispose();
+      this._discMesh = null;
+    }
+  }
+});
