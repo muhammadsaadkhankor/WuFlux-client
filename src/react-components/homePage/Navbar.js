@@ -309,13 +309,7 @@ function Navbar() {
               </li>
             </ul>
 
-            {isAdmin && !isVerifying && (
-              <div className="navbar-cta">
-                <a href="#" onClick={handleCreateSceneClick} className="btn btn-primary">
-                  Create Scene
-                </a>
-              </div>
-            )}
+
           </div>
         </div>
       </nav>

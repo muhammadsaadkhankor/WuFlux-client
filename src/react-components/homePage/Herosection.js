@@ -70,8 +70,8 @@ function HeroSection() {
             high-performance gateway to digital education and social connection all accessible directly through the browser.
           </p>
           <div className="hero-buttons">
-            <a href="#" className="btn btn-primary">
-              Enter Public Room
+            <a href="/spoke" className="btn btn-primary">
+              Create Scene
             </a>
           </div>
         </div>
