@@ -53,20 +53,9 @@
 
 :local(.toolbar) {
   grid-row-start: toolbar;
-  grid-column: 1 / -1;
-  pointer-events: none;
-  z-index: 4;
-  height: 80px;
-  position: relative;
-  width: 100%;
-}
-
-:local(.toolbar) > * {
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
+  grid-column-end: -1;
   pointer-events: auto;
+  z-index: 0;
 }
 
 :local(.modal-container) {

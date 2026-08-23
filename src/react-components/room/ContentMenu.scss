@@ -6,15 +6,12 @@
   right: 8px;
   display: flex;
   flex-direction: row;
-  background: rgba(10, 10, 18, 0.68);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 14px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.40);
+  background-color: theme.$button-bg-color;
+  border: 1px solid theme.$button-border-color;
+  border-radius: 12px;
   pointer-events: auto;
   padding: 4px;
-  color: #ffffff;
+  color: theme.$text1-color;
 
   @media (min-width: theme.$breakpoint-lg) {
     top: 24px;
@@ -26,14 +23,12 @@
   display: flex;
   flex-direction: row;
   border: none;
-  border-radius: 10px;
-  background-color: transparent;
+  border-radius: 8px;
+  background-color: theme.$transparent;
   font-size: theme.$font-size-xs;
   font-weight: theme.$font-weight-bold;
   align-items: center;
-  padding: 8px 12px;
-  color: rgba(255, 255, 255, 0.80);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  padding: 8px 10px;
 
   & > * {
     margin-right: 8px;
@@ -44,40 +39,39 @@
   }
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.10);
-    color: #ffffff;
+    background-color: theme.$button-bg-color-hover;
   }
 
   &:active {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: theme.$button-bg-color-pressed;
   }
 
   svg {
-    color: rgba(255, 255, 255, 0.80);
+    color: theme.$text1-color;
   }
 }
 
 :local(.active) {
-  color: #ffffff;
-  background-color: rgba(255, 106, 0, 0.22);
+  color: theme.$text5-color;
+  background-color: theme.$active-color;
 
   svg {
-    color: #ff6a00;
+    color: theme.$text5-color;
   }
 
   &:hover {
-    background-color: rgba(255, 106, 0, 0.30);
+    background-color: theme.$active-color-hover;
   }
 
   &:active {
-    background-color: rgba(255, 106, 0, 0.38);
+    background-color: theme.$active-color-pressed;
   }
 }
 
 :local(.separator) {
   width: 1px;
-  margin: 0 6px;
-  background-color: rgba(255, 255, 255, 0.10);
+  margin: 0 8px;
+  background-color: theme.$border1-color;
 }
 
 :local(.disabled) {

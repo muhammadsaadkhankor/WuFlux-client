@@ -1,38 +1,42 @@
 @use "../styles/theme";
 
 :local(.toolbar) {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0 2px;
-  padding: 6px 10px;
-  background: #111111;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.70);
-  pointer-events: auto;
-  white-space: nowrap;
+  height: 96px;
+  display: flex;
+  padding: 12px;
+  background-color: theme.$background1-color;
+  border-top: 1px solid theme.$border1-color;
+  position: relative;
+
+  @media (min-width: theme.$breakpoint-lg) {
+    padding: 12px 24px;
+    justify-content: space-between;
+  }
 }
 
 :local(.content) {
-  display: inline-flex;
-  flex-direction: row;
+  display: flex;
+  flex: 1;
+  justify-content: space-around;
   align-items: center;
-  gap: 0 2px;
+  gap: 0 24px;
+
+  @media (min-width: theme.$breakpoint-lg) {
+    flex: 0;
+  }
 }
 
 :local(.center_content) {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0 2px;
-}
+  position: absolute;
+  display: flex;
+  width: calc(100% - 48px);
+  justify-content: center;
+  z-index: -1;
 
-/* thin divider between left / center / right groups */
-:local(.content) + :local(.content),
-:local(.content) + :local(.center_content),
-:local(.center_content) + :local(.content) {
-  margin-left: 4px;
-  padding-left: 6px;
-  border-left: 1px solid rgba(255, 255, 255, 0.10);
+  @media (max-width: theme.$breakpoint-lg) {
+    width: 100%;
+    position: relative;
+    justify-content: space-around;
+    gap: unset;
+  }
 }

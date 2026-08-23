@@ -136,14 +136,14 @@
   --overlay-text-color: #{theme.$white};
   --overlay-border-color: #{theme.$grey};
 
-  --toolbar-icon-color: #ffffff;
-  --toolbar-icon-selected-bg: rgba(255, 255, 255, 0.15);
-  --toolbar-basic-icon-color: #ffffff;
-  --toolbar-basic-selected-icon-color: #ff6a00;
-  --toolbar-basic-color: rgba(255, 255, 255, 0.08);
-  --toolbar-basic-color-hover: rgba(255, 255, 255, 0.16);
-  --toolbar-basic-color-pressed: rgba(255, 255, 255, 0.22);
-  --toolbar-basic-border-color: rgba(255, 255, 255, 0.12);
+  --toolbar-icon-color: var(--text5-color);
+  --toolbar-icon-selected-bg: var(--transparent);
+  --toolbar-basic-icon-color: var(--text1-color);
+  --toolbar-basic-selected-icon-color: var(--text1-color);
+  --toolbar-basic-color: var(--secondary-color);
+  --toolbar-basic-color-hover: var(--secondary-color-hover);
+  --toolbar-basic-color-pressed: var(--secondary-color-pressed);
+  --toolbar-basic-border-color: var(--basic-border-color);
 
   --tile-text-color: var(--text2-color);
   --tile-bg-color: var(--secondary-color);

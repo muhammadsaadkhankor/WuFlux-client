@@ -734,7 +734,6 @@
             transparent: false;
             alphaTest: 0.1;
             src: button"></a-mixin>
-            <img id="scholar-cap-icon" src="./assets/images/sprites/action/scholar-cap.png" crossorigin="anonymous" />
         </a-assets>
 
         <!-- Interactables -->
@@ -971,20 +970,12 @@
                 </a-entity>
 
                 <!-- NAMETAG - NOW INSIDE THE AVATAR AS A CHILD -->
-                <a-entity id="nametag-box" position="0 2.1 0" billboard="onlyY: true;">
+                <a-entity id="nametag-box" position="0 2 0" billboard="onlyY: true;">
                     <a-entity
-                        slice9="width: 1.1; height: 0.38; left: 64; top: 64; right: 66; bottom: 66; opacity: 0.55; color: #000000;">
-                        <!-- graduation cap icon as image plane -->
-                        <a-image src="#scholar-cap-icon"
-                            width="0.18" height="0.18"
-                            position="0 0.10 0.002"
-                            transparent="true"
-                            material="alphaTest: 0.1; transparent: true">
-                        </a-image>
-                        <!-- leProf name -->
+                        slice9="width: 1; height: 0.2; left: 64; top: 64; right: 66; bottom: 66; opacity: 0.4; color: #000000;">
                         <a-entity
-                            text="value: leProf; side: double; textAlign: center; color: white; fontSize: 0.09; anchorY: center"
-                            position="0 -0.06 0.001">
+                            text="value: leProf; side: double; textAlign: center; color: white; fontSize: 0.1; anchorY: center"
+                            position="0 0.05 0.001">
                         </a-entity>
                     </a-entity>
                 </a-entity>

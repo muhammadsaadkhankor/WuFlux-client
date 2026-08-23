@@ -78,7 +78,6 @@ import { ReactComponent as InviteIcon } from "./icons/Invite.svg";
 import "./stylePoV.css"
 import flipViewIconImage from "../assets/images/flip.png";
 import { ReactComponent as AI_TA_icon } from "./icons/AI_TA.svg";
-import { ReactComponent as ScholarIcon } from "./icons/Scholar.svg";
 
 import hubsLogo from "../assets/images/hubs-logo.png";
 import { PeopleSidebarContainer, userFromPresence } from "./room/PeopleSidebarContainer";
@@ -1696,11 +1695,11 @@ class UIRoot extends Component {
 
                     {
                     <ToolbarButton
-                    icon={<ScholarIcon />}
-                    label={<FormattedMessage id="toolbar.leprof" defaultMessage="leProf" />}
+                    icon={<AI_TA_icon />}
+                    label={<FormattedMessage id="toolbar.doctor" defaultMessage="DT Chat" />}
                     onClick={() => this.state.dtalkNearNPC && this.setState({ showHealthChatMenu: true })}
                     className={!this.state.dtalkNearNPC ? "dtalk-btn-disabled" : ""}
-                    title={!this.state.dtalkNearNPC ? "Move closer to leProf to chat" : "Chat with leProf"}
+                    title={!this.state.dtalkNearNPC ? "Move closer to the NPC to chat" : "Open DT Chat"}
                     />
                   }
 
