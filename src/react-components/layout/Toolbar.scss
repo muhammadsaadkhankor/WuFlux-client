@@ -1,15 +1,18 @@
 @use "../styles/theme";
 
 :local(.toolbar) {
-  height: 96px;
+  height: 80px;
   display: flex;
-  padding: 12px;
-  background-color: theme.$background1-color;
-  border-top: 1px solid theme.$border1-color;
+  padding: 10px 16px;
+  background: rgba(10, 10, 18, 0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 -4px 32px rgba(0, 0, 0, 0.45);
   position: relative;
 
   @media (min-width: theme.$breakpoint-lg) {
-    padding: 12px 24px;
+    padding: 10px 32px;
     justify-content: space-between;
   }
 }

@@ -6,14 +6,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 48px;
+  width: 52px;
 
   label {
     cursor: pointer;
-    color: theme.$text1-color;
-    margin-top: 8px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 6px;
     margin-bottom: 3px;
     white-space: nowrap;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
 
     &:disabled,
     &[disabled] {
@@ -29,26 +33,26 @@
 
 :local(.icon-container) {
   position: relative;
-  border-radius: 9999px;
-  width: 48px;
-  height: 48px;
+  border-radius: 14px;
+  width: 46px;
+  height: 46px;
   display: flex;
   justify-content: center;
   align-items: center;
-  border: 1px solid theme.$transparent;
-  background-color: theme.$transparent;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background-color: rgba(255, 255, 255, 0.07);
 
-  transition: background-color 0.1s ease-in-out, border-color 0.1s ease-in-out;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 
   svg {
-    color: theme.$toolbar-icon-color;
+    color: #ffffff;
 
     *[stroke="\#000"] {
-      transition: stroke 0.1s ease-in-out;
+      transition: stroke 0.15s ease;
     }
 
     *[fill="\#000"] {
-      transition: fill 0.1s ease-in-out;
+      transition: fill 0.15s ease;
     }
   }
 }
@@ -61,63 +65,67 @@
 :local(.basic),
 :local(.transparent) {
   :local(.icon-container) {
-    border-color: theme.$toolbar-basic-border-color;
-    background-color: theme.$background1-color;
+    border-color: rgba(255, 255, 255, 0.10);
+    background-color: rgba(255, 255, 255, 0.07);
     svg {
-      color: theme.$toolbar-basic-icon-color;
+      color: #ffffff;
     }
 
     &:disabled,
     &[disabled] {
-      border-color: theme.$background1-color;
-      background-color: theme.$disabled-bg-color;
+      border-color: transparent;
+      background-color: rgba(255, 255, 255, 0.03);
       svg {
-        color: theme.$disabled-icon-color;
+        color: rgba(255, 255, 255, 0.25);
       }
     }
   }
 
   &:hover :local(.icon-container) {
-    border: 1px solid theme.$toolbar-basic-border-color;
-    background-color: theme.$basic-color-hover;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.08);
+    transform: translateY(-1px);
 
     &:disabled,
     &[disabled] {
-      border-color: theme.$transparent;
-      background-color: theme.$disabled-bg-color;
+      border-color: transparent;
+      background-color: rgba(255, 255, 255, 0.03);
+      transform: none;
       svg {
-        color: theme.$disabled-icon-color;
+        color: rgba(255, 255, 255, 0.25);
       }
     }
   }
 
   &:active :local(.icon-container) {
-    border-color: theme.$basic-color-pressed;
-    background-color: theme.$basic-color-pressed;
+    background-color: rgba(255, 255, 255, 0.20);
+    transform: translateY(0);
   }
 
   &:local(.selected) {
     :local(.icon-container) {
-      border-color: transparent;
-      background-color: theme.$toolbar-icon-selected-bg;
+      border-color: #ff6a00;
+      background-color: rgba(255, 106, 0, 0.18);
+      box-shadow: 0 0 14px rgba(255, 106, 0, 0.35);
     }
     svg {
-      color: theme.$toolbar-basic-selected-icon-color;
+      color: #ff6a00;
     }
 
     label {
-      color: theme.$text4-color;
+      color: #ff6a00;
     }
 
     &:hover {
       :local(.icon-container) {
-        background-color: theme.$toolbar-basic-color-hover;
+        background-color: rgba(255, 106, 0, 0.26);
       }
     }
 
     &:active {
       :local(.icon-container) {
-        background-color: theme.$toolbar-basic-color-pressed;
+        background-color: rgba(255, 106, 0, 0.32);
       }
     }
   }
