@@ -1916,15 +1916,10 @@ AFRAME.registerComponent("dtalk-proximity-zone", {
     if (nowInside && !this._inside) {
       this._inside = true;
       this._showHint(false);
-      // Brighten ring when inside
-      this._ringMesh.material.color.set("#ffffff");
-      this._discMesh.material.opacity = 0.12;
       this.el.sceneEl.emit("dtalk-npc-enter", { distance: Math.sqrt(distSq) });
       console.log("[dtalk-proximity-zone] Player entered NPC zone");
     } else if (!nowInside && this._inside) {
       this._inside = false;
-      this._ringMesh.material.color.set(this.data.ringColor);
-      this._discMesh.material.opacity = 0.06;
       this.el.sceneEl.emit("dtalk-npc-exit", { distance: Math.sqrt(distSq) });
       console.log("[dtalk-proximity-zone] Player exited NPC zone");
     }
