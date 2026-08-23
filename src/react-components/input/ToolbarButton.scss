@@ -6,23 +6,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 52px;
+  width: 44px;
+  padding: 0;
 
   label {
-    cursor: pointer;
-    color: rgba(255, 255, 255, 0.7);
-    margin-top: 6px;
-    margin-bottom: 3px;
-    white-space: nowrap;
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-
-    &:disabled,
-    &[disabled] {
-      cursor: default;
-    }
+    display: none; /* hide labels — pill is icon-only */
   }
 
   &:disabled,
@@ -33,27 +21,24 @@
 
 :local(.icon-container) {
   position: relative;
-  border-radius: 14px;
-  width: 46px;
-  height: 46px;
+  border-radius: 12px;
+  width: 40px;
+  height: 40px;
   display: flex;
   justify-content: center;
   align-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.06);
 
   transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 
   svg {
     color: #ffffff;
+    width: 18px;
+    height: 18px;
 
-    *[stroke="\#000"] {
-      transition: stroke 0.15s ease;
-    }
-
-    *[fill="\#000"] {
-      transition: fill 0.15s ease;
-    }
+    *[stroke="\#000"] { transition: stroke 0.15s ease; }
+    *[fill="\#000"]   { transition: fill 0.15s ease; }
   }
 }
 
