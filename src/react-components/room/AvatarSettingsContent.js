@@ -5,6 +5,7 @@ import styles from "./AvatarSettingsContent.scss";
 import { TextInputField } from "../input/TextInputField";
 import { Column } from "../layout/Column";
 import { FormattedMessage } from "react-intl";
+import { LOCAL_AVATARS } from "../../utils/identity";
 
 export function AvatarSettingsContent({
   displayName,
@@ -48,9 +49,13 @@ export function AvatarSettingsContent({
       />
       <div className={styles.avatarPreviewContainer}>
         {avatarPreview || <div />}
-        <Button type="button" preset="basic" onClick={onChangeAvatar}>
-          <FormattedMessage id="avatar-settings-content.change-avatar-button" defaultMessage="Change Avatar" />
-        </Button>
+      </div>
+      <div className={styles.localAvatars}>
+        {LOCAL_AVATARS.map(avatar => (
+          <Button key={avatar.url} type="button" preset="basic" onClick={() => onChangeAvatar(avatar.url)}>
+            {avatar.name}
+          </Button>
+        ))}
       </div>
       <AcceptButton preset="accept" type="submit" />
     </Column>

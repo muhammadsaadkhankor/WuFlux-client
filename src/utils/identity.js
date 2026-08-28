@@ -1,6 +1,26 @@
 import { fetchReticulumAuthenticated } from "./phoenix-utils";
 import defaultAvatar from "../assets/models/DefaultAvatar.glb";
 
+import avatarFemale1 from "../assets/models/Avatars/anim_female_1.glb";
+import avatarFemale2 from "../assets/models/Avatars/anim_female_2.glb";
+import avatarFemale3 from "../assets/models/Avatars/anim_female_3.glb";
+import avatarFemale4 from "../assets/models/Avatars/anim_female_4.glb";
+import avatarMale1 from "../assets/models/Avatars/anim_male_1.glb";
+import avatarMale2 from "../assets/models/Avatars/anim_male_2.glb";
+import avatarMale3 from "../assets/models/Avatars/anim_male_3.glb";
+import avatarMale4 from "../assets/models/Avatars/anim_male_4.glb";
+
+const localAvatarPaths = [
+  avatarFemale1,
+  avatarFemale2,
+  avatarFemale3,
+  avatarFemale4,
+  avatarMale1,
+  avatarMale2,
+  avatarMale3,
+  avatarMale4
+];
+
 const names = [
   "Baers-Pochard",
   "Baikal-Teal",
@@ -97,7 +117,20 @@ export function generateRandomName() {
   return `${chooseRandom(names)}-${Math.floor(10000 + Math.random() * 10000)}`;
 }
 
+const localAvatarNames = ["Lyra", "Aria", "Nova", "Elara", "Kael", "Orion", "Zayn", "Ronan"];
+
+export const LOCAL_AVATARS = localAvatarPaths.map((path, i) => ({
+  name: localAvatarNames[i],
+  url: new URL(path, location.href).href
+}));
+
+const localAvatarUrls = LOCAL_AVATARS.map(avatar => avatar.url);
+
 export async function fetchRandomDefaultAvatarId() {
+  if (localAvatarUrls.length > 0) {
+    return chooseRandom(localAvatarUrls);
+  }
+
   const defaultAvatarEndpoint = "/api/v1/media/search?filter=default&source=avatar_listings";
   const defaultAvatars = (await fetchReticulumAuthenticated(defaultAvatarEndpoint)).entries || [];
   if (defaultAvatars.length === 0) {

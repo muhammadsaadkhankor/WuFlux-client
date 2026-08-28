@@ -312,6 +312,8 @@ export default class Store extends EventTarget {
   };
 
   initProfile = async () => {
+    this.update({ activity: { hasAcceptedProfile: false } });
+
     if (this._shouldResetAvatarOnInit) {
       await this.resetToRandomDefaultAvatar();
     } else {
@@ -320,8 +322,7 @@ export default class Store extends EventTarget {
       });
     }
 
-    // Regenerate name to encourage users to change it.
-    if (!this.state.activity.hasChangedNameOrPronouns) {
+    if (!this.state.profile.displayName) {
       this.update({ profile: { displayName: generateRandomName() } });
     }
   };

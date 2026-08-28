@@ -848,9 +848,9 @@ class UIRoot extends Component {
   };
 
   renderEntryStartPanel = () => {
-    const { hasAcceptedProfile, hasChangedNameOrPronouns } = this.props.store.state.activity;
+    const { hasAcceptedProfile } = this.props.store.state.activity;
     const isLockedDownDemo = isLockedDownDemoRoom();
-    const promptForNameAndAvatarBeforeEntry = this.props.hubIsBound ? !hasAcceptedProfile : !hasChangedNameOrPronouns;
+    const promptForNameAndAvatarBeforeEntry = !hasAcceptedProfile;
 
     // TODO: What does onEnteringCanceled do?
     return (

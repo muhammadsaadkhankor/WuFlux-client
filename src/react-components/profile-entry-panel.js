@@ -135,9 +135,8 @@ export default class ProfileEntryPanel extends Component {
       onChangeDisplayName: e => this.setState({ displayName: e.target.value }),
       onChangePronouns: e => this.setState({ pronouns: e.target.value }),
       avatarPreview: <AvatarPreview avatarGltfUrl={this.state.avatar && this.state.avatar.gltf_url} />,
-      onChangeAvatar: e => {
-        e.preventDefault();
-        this.props.mediaSearchStore.sourceNavigateWithNoNav("avatars", "use");
+      onChangeAvatar: avatarId => {
+        this.setState({ avatarId });
       },
       onSubmit: this.saveStateAndFinish,
       onClose: this.props.onClose,
