@@ -32,6 +32,8 @@ import { moveToSpawnPoint } from "./waypoint";
 import { SourceType } from "../components/audio-params";
 
 export function swapActiveScene(world: HubsWorld, src: string) {
+  (APP as any).dtalkAvatarSpawnEid = undefined;
+
   const currentScene = anyEntityWith(APP.world, SceneRoot);
   if (currentScene) {
     removeEntity(APP.world, currentScene);

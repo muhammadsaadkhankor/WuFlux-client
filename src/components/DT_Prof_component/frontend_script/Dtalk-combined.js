@@ -1682,10 +1682,20 @@ if (typeof AFRAME !== 'undefined') {
 }
 
 // ---------------------------------------------------------------------------
+// dtalk-npc-spawn
+// Marker component placed in Spoke to specify the DTalk NPC spawn point.
+// The actual placement logic is handled by dtalk-npc-spawn-anchor.
+// ---------------------------------------------------------------------------
+AFRAME.registerComponent("dtalk-npc-spawn", {
+  schema: {}
+});
+
+// ---------------------------------------------------------------------------
 // dtalk-npc-spawn-anchor
 // Places the NPC relative to the local avatar-rig's spawn transform.
-// Polls until avatar-rig has been positioned by the waypoint system (its
-// world position is non-zero), then applies the offset once.
+// If a dtalk-npc-spawn marker is present in the scene, the NPC is placed
+// at that marker's position/rotation instead of using the offset.
+// Polls until the marker or the avatar-rig has been positioned.
 // ---------------------------------------------------------------------------
 AFRAME.registerComponent("dtalk-npc-spawn-anchor", {
   schema: {
@@ -1706,74 +1716,62 @@ AFRAME.registerComponent("dtalk-npc-spawn-anchor", {
   },
 
   _startPoll() {
-    // Poll every 200 ms until avatar-rig has a non-zero world position.
-    // The waypoint system places the rig during its tick(), which runs after
-    // component init(), so we cannot read the transform in init().
+    // Poll every 200 ms until a dtalk-npc-spawn marker is found.
     this._pollId = setInterval(() => {
-      const target = this.data.target;
-      if (!target || !target.object3D) return;
-
-      target.object3D.updateMatrices();
-      target.object3D.getWorldPosition(this._tmpPos);
-
-      // Wait until the rig has actually been moved off the origin.
-      if (this._tmpPos.lengthSq() < 0.0001) return;
-
-      clearInterval(this._pollId);
-      this._pollId = null;
-      this._applyPlacement();
+      const afMarker = document.querySelector("[dtalk-npc-spawn]");
+      const bitEid = window.APP && window.APP.dtalkAvatarSpawnEid;
+      const bitMarker = bitEid && window.APP.world && window.APP.world.eid2obj.get(bitEid);
+      if ((afMarker && afMarker.object3D) || bitMarker) {
+        clearInterval(this._pollId);
+        this._pollId = null;
+        this._applyPlacement();
+      }
     }, 200);
   },
 
   _applyPlacement() {
-    const target = this.data.target;
-    if (!target || !target.object3D) {
-      console.warn("[dtalk-npc-spawn-anchor] target not found, aborting placement");
+    if (this._applied) return;
+
+    const marker = document.querySelector("[dtalk-npc-spawn]");
+    if (marker && marker.object3D) {
+      marker.object3D.updateMatrices();
+      marker.object3D.getWorldPosition(this._tmpPos);
+      marker.object3D.getWorldQuaternion(this._tmpQuat);
+
+      console.log("[dtalk-npc-spawn-anchor] marker world pos:", this._tmpPos.toArray());
+      console.log("[dtalk-npc-spawn-anchor] marker world quat:", this._tmpQuat.toArray());
+
+      this.el.object3D.position.copy(this._tmpPos);
+      this.el.object3D.quaternion.copy(this._tmpQuat);
+      this.el.object3D.matrixNeedsUpdate = true;
+
+      this._applied = true;
+
+      console.log("[dtalk-npc-spawn-anchor] NPC placed at marker:", this._tmpPos.toArray(), "quat:", this._tmpQuat.toArray());
       return;
     }
 
-    target.object3D.updateMatrices();
-    target.object3D.getWorldPosition(this._tmpPos);
-    target.object3D.getWorldQuaternion(this._tmpQuat);
+    const bitEid = window.APP && window.APP.dtalkAvatarSpawnEid;
+    const bitMarker = bitEid && window.APP.world && window.APP.world.eid2obj.get(bitEid);
+    if (bitMarker) {
+      bitMarker.updateMatrices();
+      bitMarker.getWorldPosition(this._tmpPos);
+      bitMarker.getWorldQuaternion(this._tmpQuat);
 
-    console.log("[dtalk-npc-spawn-anchor] target world pos:", this._tmpPos.toArray());
-    console.log("[dtalk-npc-spawn-anchor] target world quat:", this._tmpQuat.toArray());
+      console.log("[dtalk-npc-spawn-anchor] bit-marker world pos:", this._tmpPos.toArray());
+      console.log("[dtalk-npc-spawn-anchor] bit-marker world quat:", this._tmpQuat.toArray());
 
-    // Extract yaw-only quaternion from target (zero pitch & roll).
-    const yaw = Math.atan2(
-      2 * (this._tmpQuat.w * this._tmpQuat.y + this._tmpQuat.x * this._tmpQuat.z),
-      1 - 2 * (this._tmpQuat.y * this._tmpQuat.y + this._tmpQuat.z * this._tmpQuat.z)
-    );
-    const yawQuat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+      this.el.object3D.position.copy(this._tmpPos);
+      this.el.object3D.quaternion.copy(this._tmpQuat);
+      this.el.object3D.matrixNeedsUpdate = true;
 
-    // Rotate offset by target's yaw so "forward" is relative to where the user faces.
-    this._tmpOffset.copy(this.data.offset).applyQuaternion(yawQuat);
+      this._applied = true;
 
-    const npcPos = this._tmpPos.clone().add(this._tmpOffset);
-
-    if (this.data.snapToFloor) {
-      npcPos.y = this._tmpPos.y; // avatar-rig origin is already floor level
+      console.log("[dtalk-npc-spawn-anchor] NPC placed at bit-marker:", this._tmpPos.toArray(), "quat:", this._tmpQuat.toArray());
+      return;
     }
 
-    // Compute NPC rotation.
-    let npcQuat;
-    if (this.data.faceTarget) {
-      const dx = this._tmpPos.x - npcPos.x;
-      const dz = this._tmpPos.z - npcPos.z;
-      const npcYaw = Math.atan2(dx, dz);
-      npcQuat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), npcYaw);
-    } else {
-      npcQuat = yawQuat.clone();
-    }
-
-    // Apply to object3D — position & quaternion, then flag for matrix rebuild.
-    this.el.object3D.position.copy(npcPos);
-    this.el.object3D.quaternion.copy(npcQuat);
-    this.el.object3D.matrixNeedsUpdate = true;
-
-    this._applied = true;
-
-    console.log("[dtalk-npc-spawn-anchor] NPC placed at:", npcPos.toArray(), "quat:", npcQuat.toArray());
+    console.warn("[dtalk-npc-spawn-anchor] No Dt_avatar marker found in the scene.");
   },
 
   tick() {

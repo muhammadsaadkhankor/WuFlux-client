@@ -66,6 +66,7 @@ import {
   inflateEnvironmentSettings,
   inflateFog
 } from "../inflators/environment-settings";
+import { inflateDtAvatar } from "../inflators/dtalk-npc-spawn";
 import { inflateSpawnpoint, inflateWaypoint, WaypointParams } from "../inflators/waypoint";
 import { inflateReflectionProbe, ReflectionProbeParams } from "../inflators/reflection-probe";
 import { HubsWorld } from "../app";
@@ -402,6 +403,7 @@ export interface GLTFComponentData extends ComponentData {
 
   // deprecated
   spawnPoint?: true;
+  Dt_avatar?: true;
   skybox: SkyboxParams;
   fog: FogParams;
   background: BackgroundParams;
@@ -519,6 +521,7 @@ export const gltfInflators: Required<{ [K in keyof GLTFComponentData]: InflatorF
   fog: inflateFog,
   background: inflateBackground,
   spawnPoint: inflateSpawnpoint,
+  Dt_avatar: inflateDtAvatar,
   skybox: inflateSkybox,
   spawner: inflateSpawner,
   videoTextureTarget: inflateVideoTextureTarget,

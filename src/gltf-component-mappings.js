@@ -110,6 +110,10 @@ AFRAME.GLTFModelPlus.registerComponent("spawn-point", "spawn-point", el => {
   });
 });
 
+AFRAME.GLTFModelPlus.registerComponent("Dt_avatar", "dtalk-npc-spawn", el => {
+  el.setAttribute("dtalk-npc-spawn", "");
+});
+
 AFRAME.GLTFModelPlus.registerComponent("nav-mesh", "nav-mesh");
 
 AFRAME.GLTFModelPlus.registerComponent("pinnable", "pinnable");
